@@ -6,9 +6,9 @@ services:
     environment:
       POSTGRES_USER: root
       POSTGRES_PASSWORD: root
-      POSTGRES_DB: test_db
+      POSTGRES_DB: evcharging
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - ~/docker/volumes/postgres_data:/var/lib/postgresql/data
   pgadmin:

@@ -7,21 +7,17 @@ import java.util.List;
 
 @Entity
 @Data
-@Table(name = "charging-stations")
+@Table(name = "charging_station")
 public class ChargingStation {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String name;
     private String brand;
-    private double latitude;
-    private double longitude;
     private String timeZone;
-    private String lastUpdateTimestamp;
+    private String city;
+//    private String lastUpdateTimestamp;
+//    private double latitude;
+//    private double longitude;
 
-    private Address address;
-
-    @OneToMany(mappedBy = "chargingStation", cascade = CascadeType.ALL)
-    private List<Connector> connectors;
 }

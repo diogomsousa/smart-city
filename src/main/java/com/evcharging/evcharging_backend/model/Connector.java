@@ -32,7 +32,7 @@ public class Connector {
     @ManyToOne
     @JoinColumn(name = "charging_station_id", nullable = false)
     @JsonIgnore
-    private ChargingStation chargingStation;
+    private ChargingStation charging_station;
 
     private float price;
 
