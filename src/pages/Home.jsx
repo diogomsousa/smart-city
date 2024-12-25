@@ -19,6 +19,7 @@ const Home = () => {
     });
     const [isRequestModalOpen, setIsRequestModalOpen] = useState(false); // Modal open state
     const [requests, setRequests] = useState([]);
+    const [latestRequest, setLatestRequest] = useState(null);
 
     const [selectedVehicle, setSelectedVehicle] = useState('');
     const [selectedDistance, setSelectedDistance] = useState('');
@@ -79,6 +80,9 @@ const Home = () => {
 
     //LinkSidebar display
     const handleLinkClick = (linkData) => {
+
+
+        console.log(linkData);
         const station = linkData.target;
         const vehicle = linkData.source;
 
@@ -115,7 +119,7 @@ const Home = () => {
 
     const handleSubmit = (newRequest) => {
         setRequests((prevRequests) => [...prevRequests, newRequest]);
-        console.log("New Request: ", newRequest);
+        setLatestRequest(newRequest);
         closeRequestModal();
     };
 
@@ -220,6 +224,7 @@ const Home = () => {
                     setSelectedVehicle={setSelectedVehicle}
                     setSelectedDistance={setSelectedDistance}
                     onLinkClick={handleLinkClick}
+                    latestRequest={latestRequest}
                 />
             </div>
 

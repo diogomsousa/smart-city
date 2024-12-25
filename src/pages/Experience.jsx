@@ -2,19 +2,17 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ExperienceForm from '../components/forms/ExperienceForm';
 import axios from 'axios';
-import { fetchVehicles, fetchChargingStations, postExperience } from "../services/api";
-
-
+import { fetchVehicles, fetchChargingStations, fetchBatteries, fetchSolarPanels, postExperience } from "../services/api";
 
 export default function Experience() {
 
     const navigate = useNavigate();
-    const handleBackToHome = () => {
-        navigate('/');
-    };
 
     const [vehicles, setVehicles] = useState([]);
     const [chargingStations, setChargingStations] = useState([]);
+
+    const [batteries, setBatteries] = useState([]);
+    const [solarPanels, setSolarPanels] = useState([]);
 
     const [experience, setExperience] = useState({
         vehicle: "",
@@ -23,20 +21,44 @@ export default function Experience() {
         timeAgo: "",
     });
 
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
+    const [filter, setFilter] = useState('battery');
+
+    const fetchData = async (filter) => {
+        try {
+            if (filter === 'battery') {
+                const batteryData = await fetchBatteries();
+                setBatteries(batteryData);
+
+                const solarPanelData = await fetchSolarPanels();
+                setSolarPanels(solarPanelData);
+            } else {
                 const vehicleData = await fetchVehicles();
                 setVehicles(vehicleData);
 
                 const stationData = await fetchChargingStations();
                 setChargingStations(stationData);
-            } catch (error) {
-                throw new Error(`Error fetching data: ${error.message}`);
             }
-        };
-        fetchData();
-    }, []);
+
+        } catch (error) {
+            throw new Error(`Error fetching data: ${error.message}`);
+        }
+    };
+
+
+    // useEffect(() => {
+    //     const fetchData = async () => {
+    //         try {
+    //             const vehicleData = await fetchVehicles();
+    //             setVehicles(vehicleData);
+
+    //             const stationData = await fetchChargingStations();
+    //             setChargingStations(stationData);
+    //         } catch (error) {
+    //             throw new Error(`Error fetching data: ${error.message}`);
+    //         }
+    //     };
+    //     fetchData();
+    // }, []);
 
     const updateExperience = (updatedExperience) => {
         setExperience(updatedExperience);
@@ -64,7 +86,7 @@ export default function Experience() {
         <div>
             <div>
                 <button
-                    onClick={handleBackToHome}
+                    onClick={() => navigate('/')}
                     className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button">
                     Back
                 </button>
@@ -93,6 +115,6 @@ export default function Experience() {
                     </div>
                 </div>
             </div>
-        </div>
+        </div >
     )
 }

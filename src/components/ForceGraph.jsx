@@ -3,7 +3,7 @@ import * as d3 from 'd3';
 import axios from 'axios';
 import { fetchChargingStations, fetchVehicles, fetchBatteries, fetchSolarPanels, fetchExperiences } from '../services/api';
 
-const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick }) => {
+const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, latestRequest }) => {
   const svgRef = useRef();
 
   const [stations, setStations] = useState([]);
@@ -17,9 +17,9 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick }) =
     height: window.innerHeight * 0.8 // 80% of the window height
   });
 
-
   function haversineDistance(lat1, lon1, lat2, lon2) {
     const R = 6371;
+    console.log(lat1, lon1, lat2, lon2);
 
     const toRadians = (degrees) => degrees * (Math.PI / 180);
 
@@ -77,171 +77,208 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick }) =
       .attr('height', height);
 
     let nodes = [];
-
     let filteredStations = [];
+    let filteredSolarPanels = [];
 
-    // if (request.vehicle != null) {
-    //   filteredStations = stations.filter(station => {
-    //     const dist = haversineDistance(
-    //       parseFloat(request.vehicle.latitude),
-    //       parseFloat(request.vehicle.longitude),
-    //       parseFloat(station.latitude),
-    //       parseFloat(station.longitude)
-    //     );
+    const targetVehicle = vehicles.find(vehicle => vehicle.id === parseInt(latestRequest?.vehicle));
+    const targetBattery = batteries.find(battery => battery.id === parseInt(latestRequest?.battery));
 
-    //     console.log(`Station ID: ${station.id}, Distance: ${dist} km`);
-    //     return dist <= request.distance;
-    //   });
+    if (latestRequest && targetVehicle) {
+      filteredStations = stations.filter(station => {
+        const dist = haversineDistance(
+          parseFloat(targetVehicle.latitude),
+          parseFloat(targetVehicle.longitude),
+          parseFloat(station.latitude),
+          parseFloat(station.longitude)
+        );
+        return dist <= latestRequest.distance;
+      });
 
+      // nodes for vehicles and stations
+      nodes = [
+        ...filteredStations.map(station => ({
+          ...station,
+          id: `station_${station.id}`,
+          type: 'station',
+          color: 'red',
+          label: `${station.locationType} (${station.zipCode})`,
+          originalRadius: 10,
+        })),
+        ...vehicles.map(vehicle => ({
+          ...vehicle,
+          id: `vehicle_${vehicle.id}`,
+          type: 'vehicle',
+          color: 'blue',
+          label: `${vehicle.brand} ${vehicle.model}`
+        }))
+      ];
 
-    //   // Definir os nós (nodes) apenas para veículos e estações filtradas
-    //   nodes = [
-    //     ...filteredStations.map(station => ({
-    //       ...station,
-    //       id: `station_${station.id}`,
-    //       type: 'station',
-    //       color: 'red',
-    //       label: `${station.locationType} (${station.zipCode})`,
-    //       originalRadius: 10,
-    //     })),
-    //     ...vehicles.map(vehicle => ({
-    //       ...vehicle,
-    //       id: `vehicle_${vehicle.id}`,
-    //       type: 'vehicle',
-    //       color: 'blue',
-    //       label: `${vehicle.brand} ${vehicle.model}`
-    //     }))
-    //   ];
-    // } else {
-    // Se request.vehicle for null, incluir todos os nós (stations, vehicles, batteries e solarPanels)
-    nodes = [
-      ...stations.map(station => ({
-        ...station,
-        id: `station_${station.id}`,
-        type: 'station',
-        color: 'red',
-        label: `${station.locationType} (${station.zipCode})`,
-        originalRadius: 10,
-      })),
-      ...vehicles.map(vehicle => ({
-        ...vehicle,
-        id: `vehicle_${vehicle.id}`,
-        type: 'vehicle',
-        color: 'blue',
-        label: `${vehicle.brand} ${vehicle.model}`
-      })),
-      ...batteries.map(battery => ({
-        ...battery,
-        id: `battery_${battery.id}`,
-        type: 'battery',
-        color: 'green',
-        label: `${battery.modelNumber}`
-      })),
-      ...solarPanels.map(solarPanel => ({
-        ...solarPanel,
-        id: `solarPanel_${solarPanel.id}`,
-        type: 'solarPanel',
-        color: 'orange',
-        label: `${solarPanel.modelNumber}`
-      })),
-    ];
-    // }
+    } else if (latestRequest && targetBattery) {
+
+      filteredSolarPanels = solarPanels.filter(solarPanel => {
+        const dist = haversineDistance(
+          parseFloat(targetBattery.latitude),
+          parseFloat(targetBattery.longitude),
+          parseFloat(solarPanel.latitude),
+          parseFloat(solarPanel.longitude)
+        );
+        return dist <= latestRequest.distance;
+      });
+
+      // nodes for batteries and solarPanels
+      nodes = [
+        ...filteredSolarPanels.map(solarPanel => ({
+          ...solarPanel,
+          id: `solarPanel_${solarPanel.id}`,
+          type: 'solarPanel',
+          color: 'orange',
+          label: `${solarPanel.modelNumber}`,
+          originalRadius: 10,
+        })),
+        ...batteries.map(battery => ({
+          ...battery,
+          id: `battery_${battery.id}`,
+          type: 'battery',
+          color: 'green',
+          label: `${battery.modelNumber}`
+        }))
+      ];
+    } else {
+      nodes = [
+        ...stations.map(station => ({
+          ...station,
+          id: `station_${station.id}`,
+          type: 'station',
+          color: 'red',
+          label: `${station.locationType} (${station.zipCode})`,
+          originalRadius: 10,
+        })),
+        ...vehicles.map(vehicle => ({
+          ...vehicle,
+          id: `vehicle_${vehicle.id}`,
+          type: 'vehicle',
+          color: 'blue',
+          label: `${vehicle.brand} ${vehicle.model}`
+        })),
+        ...batteries.map(battery => ({
+          ...battery,
+          id: `battery_${battery.id}`,
+          type: 'battery',
+          color: 'green',
+          label: `${battery.modelNumber}`
+        })),
+        ...solarPanels.map(solarPanel => ({
+          ...solarPanel,
+          id: `solarPanel_${solarPanel.id}`,
+          type: 'solarPanel',
+          color: 'orange',
+          label: `${solarPanel.modelNumber}`
+        })),
+      ];
+    }
 
     let links = [];
     let linkColor = '#999';
 
-    // if (request.vehicle != null) {
-    //   vehicles.forEach(vehicle => {
-    //     filteredStations.forEach(station => {
+    if (latestRequest && targetVehicle) {
+      vehicles.forEach(vehicle => {
+        filteredStations.forEach(station => {
 
-    //       if (vehicle.connectorType.toLowerCase() === station.connectorType.toLowerCase()) {
-    //         // Encontrar as experiências relacionadas ao veículo e estação
-    //         const relatedExperiences = experiences.filter(exp =>
-    //           exp.vehicle.id === vehicle.id && exp.chargingStation.id === station.id
-    //         );
+          if (vehicle.connectorType.toLowerCase() === station.connectorType.toLowerCase()) {
+            // Encontrar as experiências relacionadas ao veículo e estação
+            const relatedExperiences = experiences.filter(exp =>
+              exp.vehicle.id === vehicle.id && exp.chargingStation.id === station.id
+            );
 
-    //         // Contagem de feedbacks positivos e negativos
-    //         const positiveFeedbacks = relatedExperiences.filter(exp => exp.feedback === true).length;
-    //         const negativeFeedbacks = relatedExperiences.filter(exp => exp.feedback === false).length;
+            // Contagem de feedbacks positivos e negativos
+            const positiveFeedbacks = relatedExperiences.filter(exp => exp.feedback === true).length;
+            const negativeFeedbacks = relatedExperiences.filter(exp => exp.feedback === false).length;
 
-    //         // Determinação da cor da ligação
-    //         if (positiveFeedbacks > negativeFeedbacks) {
-    //           linkColor = 'green'; // Mais feedbacks positivos, cor verde
-    //         } else if (negativeFeedbacks > positiveFeedbacks) {
-    //           linkColor = 'red'; // Mais feedbacks negativos, cor vermelha
-    //         }
+            // Determinação da cor da ligação
+            if (positiveFeedbacks > negativeFeedbacks) {
+              linkColor = 'green'; // Mais feedbacks positivos, cor verde
+            } else if (negativeFeedbacks > positiveFeedbacks) {
+              linkColor = 'red'; // Mais feedbacks negativos, cor vermelha
+            }
 
-    //         // Adiciona a ligação ao array com a cor correta
-    //         links.push({
-    //           source: `vehicle_${vehicle.id}`,
-    //           target: `station_${station.id}`,
-    //           color: linkColor, // Cor da ligação com base nos feedbacks
-    //         });
-    //       }
-    //     });
-    //   });
-    // } else {
-    // Se request.vehicle for null, criamos as ligações para todos os nós
-    vehicles.forEach(vehicle => {
-      stations.forEach(station => {
-
-        if (vehicle.connectorType.toLowerCase() === station.connectorType.toLowerCase()) {
-          // Encontrar as experiências relacionadas ao veículo e estação
-          const relatedExperiences = experiences.filter(exp =>
-            exp.vehicle.id === vehicle.id && exp.chargingStation.id === station.id
-          );
-
-          // Contagem de feedbacks positivos e negativos
-          const positiveFeedbacks = relatedExperiences.filter(exp => exp.feedback === true).length;
-          const negativeFeedbacks = relatedExperiences.filter(exp => exp.feedback === false).length;
-
-          // Determinação da cor da ligação
-          if (positiveFeedbacks > negativeFeedbacks) {
-            linkColor = 'green'; // Mais feedbacks positivos, cor verde
-          } else if (negativeFeedbacks > positiveFeedbacks) {
-            linkColor = 'red'; // Mais feedbacks negativos, cor vermelha
-          }
-
-          // Adiciona a ligação ao array com a cor correta
-          links.push({
-            source: `vehicle_${vehicle.id}`,
-            target: `station_${station.id}`,
-            color: linkColor, // Cor da ligação com base nos feedbacks
-          });
-        }
-      }
-      );
-
-      // Ligações para baterias e painéis solares
-      batteries.forEach(battery => {
-        stations.forEach(station => {
-          if (station.minPowerRange >= battery.minPowerRange && station.maxPowerRange <= battery.maxPowerRange) {
-            let linkColor = '#999';
+            // Adiciona a ligação ao array com a cor correta
             links.push({
-              source: `station_${station.id}`,
-              target: `battery_${battery.id}`,
-              color: linkColor,
-            });
-
-            solarPanels.forEach(solarPanel => {
-              if (battery.minVoltage >= solarPanel.minVoltage && battery.maxVoltage <= solarPanel.maxVoltage) {
-                let linkColor = '#999';
-                links.push({
-                  source: `battery_${battery.id}`,
-                  target: `solarPanel_${solarPanel.id}`,
-                  color: linkColor,
-                });
-              }
+              source: `vehicle_${vehicle.id}`,
+              target: `station_${station.id}`,
+              color: linkColor, // Cor da ligação com base nos feedbacks
             });
           }
         });
       });
-    });
-    // }
+    } else if (latestRequest && targetBattery) {
+      batteries.forEach(battery => {
+        solarPanels.forEach(solarPanel => {
+          if (battery.minVoltage >= solarPanel.minVoltage && battery.maxVoltage <= solarPanel.maxVoltage) {
+            let linkColor = '#999';
+            links.push({
+              source: `battery_${battery.id}`,
+              target: `solarPanel_${solarPanel.id}`,
+              color: linkColor,
+            });
+          }
+        })
+      })
+    } else {
+      // Se request.vehicle for null, criamos as ligações para todos os nós
+      vehicles.forEach(vehicle => {
+        stations.forEach(station => {
+
+          if (vehicle.connectorType.toLowerCase() === station.connectorType.toLowerCase()) {
+            // Encontrar as experiências relacionadas ao veículo e estação
+            const relatedExperiences = experiences.filter(exp =>
+              exp.vehicle.id === vehicle.id && exp.chargingStation.id === station.id
+            );
+
+            // Contagem de feedbacks positivos e negativos
+            const positiveFeedbacks = relatedExperiences.filter(exp => exp.feedback === true).length;
+            const negativeFeedbacks = relatedExperiences.filter(exp => exp.feedback === false).length;
+
+            // Determinação da cor da ligação
+            if (positiveFeedbacks > negativeFeedbacks) {
+              linkColor = 'green'; // Mais feedbacks positivos, cor verde
+            } else if (negativeFeedbacks > positiveFeedbacks) {
+              linkColor = 'red'; // Mais feedbacks negativos, cor vermelha
+            }
+
+            // Adiciona a ligação ao array com a cor correta
+            links.push({
+              source: `vehicle_${vehicle.id}`,
+              target: `station_${station.id}`,
+              color: linkColor, // Cor da ligação com base nos feedbacks
+            });
+          }
 
 
+          // Ligações para baterias e painéis solares
+          batteries.forEach(battery => {
+            if (station.minPowerRange >= battery.minPowerRange && station.maxPowerRange <= battery.maxPowerRange) {
+              let linkColor = '#999';
+              links.push({
+                source: `station_${station.id}`,
+                target: `battery_${battery.id}`,
+                color: linkColor,
+              });
 
-
+              solarPanels.forEach(solarPanel => {
+                if (battery.minVoltage >= solarPanel.minVoltage && battery.maxVoltage <= solarPanel.maxVoltage) {
+                  let linkColor = '#999';
+                  links.push({
+                    source: `battery_${battery.id}`,
+                    target: `solarPanel_${solarPanel.id}`,
+                    color: linkColor,
+                  });
+                }
+              });
+            }
+          });
+        });
+      });
+    }
 
     // Apply the feedback filter
     const filteredLinks = links.filter(link => {
