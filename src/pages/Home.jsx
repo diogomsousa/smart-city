@@ -109,18 +109,19 @@ const Home = () => {
         setShowSidebar(true);
     };
 
-    const handleAddEntityClick = () => navigate('/add-entity');
-    const handleViewEntitiesClick = () => navigate('/view-entities');;
-    const handleExperienceClick = () => navigate('/experience');
-    const handleRequestClick = () => setIsRequestModalOpen(true);
-    const closeRequestModal = () => setIsRequestModalOpen(false);
+    //const handleAddEntityClick = () => navigate('/add-entity');
+    //const handleViewEntitiesClick = () => navigate('/view-entities');;
+    //const handleExperienceClick = () => navigate('/experience');
+    //const handleRequestClick = () => setIsRequestModalOpen(true);
+    //const closeRequestModal = () => setIsRequestModalOpen(false);
 
 
 
     const handleSubmit = (newRequest) => {
         setRequests((prevRequests) => [...prevRequests, newRequest]);
         setLatestRequest(newRequest);
-        closeRequestModal();
+        setIsRequestModalOpen(false)
+        //closeRequestModal();
     };
 
     return (
@@ -139,7 +140,7 @@ const Home = () => {
                                 className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded"
                                 onChange={handleFeedbackChange}
                             />
-                            <label htmlFor="positive-checkbox" className="ml-2 text-sm font-medium text-gray-900">
+                            <label htmlFor="positive-checkbox" className="ml-2 text-sm font-medium text-gray-900 ">
                                 Positive
                             </label>
                         </div>
@@ -171,17 +172,17 @@ const Home = () => {
 
                     <div className="filter-card">
                         <div className="button-sidebar-container">
-                            <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l button-sidebar" onClick={handleAddEntityClick}>
+                            <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l button-sidebar" onClick={() => navigate('/add-entity')}>
                                 Add Entity
                             </button>
-                            <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l" onClick={handleViewEntitiesClick}>
+                            <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l" onClick={() => navigate('/view-entities')}>
                                 View Entities
                             </button>
 
-                            <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l" onClick={handleExperienceClick}>
+                            <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l" onClick={() => navigate('/experience')}>
                                 Experience
                             </button>
-                            <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l" onClick={handleRequestClick}>
+                            <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l" onClick={() => setIsRequestModalOpen(true)}>
                                 Request
                             </button>
 
@@ -229,14 +230,16 @@ const Home = () => {
             </div>
 
             {/* Conditionally render the LinkSidebar component based on selectedLink */}
-            {showSidebar && selectedLink && (
-                <LinkSidebar selectedLink={selectedLink} handleBackClick={handleBackClick} />
-            )}
+            {
+                showSidebar && selectedLink && (
+                    <LinkSidebar selectedLink={selectedLink} handleBackClick={handleBackClick} />
+                )
+            }
 
             {/* Modal Component */}
             <RequestModal
                 isOpen={isRequestModalOpen}
-                closeRequestModal={closeRequestModal}
+                closeRequestModal={() => setIsRequestModalOpen(false)}
                 vehicles={vehicles}
                 batteries={batteries}
                 onSubmit={handleSubmit} />
@@ -246,7 +249,7 @@ const Home = () => {
                 <Route path="/view-entities" element={<ViewEntities />} />
                 <Route path="/experience" element={<Experience />} />
             </Routes>
-        </div>
+        </div >
     );
 };
 

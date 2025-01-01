@@ -36,3 +36,7 @@
     font-size: 0.95rem;
     line-height: 1.4;
 }
+
+.filterLabel {
+    vertical-align: middle;
+}

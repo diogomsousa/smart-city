@@ -15,50 +15,41 @@ export default function Experience() {
     const [solarPanels, setSolarPanels] = useState([]);
 
     const [experience, setExperience] = useState({
+        experienceType: "",
         vehicle: "",
         chargingStation: "",
+        battery: "",
+        solarPanel: "",
         feedback: "",
         timeAgo: "",
     });
 
-    const [filter, setFilter] = useState('battery');
+    const [filter, setFilter] = useState('vehicle');
 
-    const fetchData = async (filter) => {
-        try {
-            if (filter === 'battery') {
-                const batteryData = await fetchBatteries();
-                setBatteries(batteryData);
 
-                const solarPanelData = await fetchSolarPanels();
-                setSolarPanels(solarPanelData);
-            } else {
-                const vehicleData = await fetchVehicles();
-                setVehicles(vehicleData);
+    useEffect(() => {
+        const fetchData = async (filter) => {
+            try {
+                if (filter === 'battery') {
+                    const batteryData = await fetchBatteries();
+                    setBatteries(batteryData);
 
-                const stationData = await fetchChargingStations();
-                setChargingStations(stationData);
+                    const solarPanelData = await fetchSolarPanels();
+                    setSolarPanels(solarPanelData);
+                } else {
+                    const vehicleData = await fetchVehicles();
+                    setVehicles(vehicleData);
+
+                    const stationData = await fetchChargingStations();
+                    setChargingStations(stationData);
+                }
+
+            } catch (error) {
+                throw new Error(`Error fetching data: ${error.message}`);
             }
-
-        } catch (error) {
-            throw new Error(`Error fetching data: ${error.message}`);
-        }
-    };
-
-
-    // useEffect(() => {
-    //     const fetchData = async () => {
-    //         try {
-    //             const vehicleData = await fetchVehicles();
-    //             setVehicles(vehicleData);
-
-    //             const stationData = await fetchChargingStations();
-    //             setChargingStations(stationData);
-    //         } catch (error) {
-    //             throw new Error(`Error fetching data: ${error.message}`);
-    //         }
-    //     };
-    //     fetchData();
-    // }, []);
+        };
+        fetchData();
+    }, []);
 
     const updateExperience = (updatedExperience) => {
         setExperience(updatedExperience);
@@ -66,12 +57,24 @@ export default function Experience() {
 
     const onSubmit = async (e) => {
         e.preventDefault();
-        const dataToPost = {
-            vehicle: { id: experience.vehicle },
-            chargingStation: { id: experience.chargingStation },
-            feedback: experience.feedback,
-            timeAgo: parseInt(experience.timeAgo, 10),
-        };
+
+        let dataToPost;
+
+        if (experience.experienceType === "vehicle") {
+            dataToPost = {
+                vehicle: { id: experience.vehicle },
+                chargingStation: { id: experience.chargingStation },
+                feedback: experience.feedback,
+                timeAgo: parseInt(experience.timeAgo, 10),
+            };
+        } else {
+            dataToPost = {
+                battery: { id: experience.battery },
+                solarPanel: { id: experience.solarPanel },
+                feedback: experience.feedback,
+                timeAgo: parseInt(experience.timeAgo, 10),
+            };
+        }
 
         try {
             await postExperience(dataToPost);
@@ -91,6 +94,31 @@ export default function Experience() {
                     Back
                 </button>
             </div>
+
+            {/* Filters Section */}
+            {/* <div className="filters-section">
+                <div className="add-entity-filters-container">
+                    <div className="flex">
+                        {["vehicle", "chargingStation", "battery", "solarPanel"].map((entity) => (
+                            <div key={entity} className="flex items-center me-4">
+                                <input
+                                    type="radio"
+                                    value={entity}
+                                    name="inline-radio-group"
+                                    checked={filter === entity}
+                                    onChange={() => setFilter(entity)}
+                                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                />
+                                <label className="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">
+                                    {entity.charAt(0).toUpperCase() + entity.slice(1).replace(/([A-Z])/g, ' $1').trim()}
+                                </label>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div> */}
+
+
 
             <div className="form-section">
                 <div className="form-container">

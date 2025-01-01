@@ -23,11 +23,8 @@
 .requestModal-buttons {
     display: flex;
     justify-content: flex-end;
-    /* Align the buttons to the right */
     gap: 10px;
-    /* Space between buttons */
     margin-top: 20px;
-    /* Add space between form content and buttons */
 }
 
 .cancel-requestModal {
