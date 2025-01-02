@@ -5,8 +5,9 @@ import { useNavigate, Route, Routes } from 'react-router-dom';
 import AddEntity from "./AddEntity";
 import Experience from "./Experience";
 import ViewEntities from "./ViewEntities";
-import LinkSidebar from "../components/LinkSidebar";
-import RequestModal from "../components/RequestModal";
+import LinkSidebar from "../components/sidebars/LinkSidebar";
+import RequestModal from "../components/modals/RequestModal";
+import ExperienceModal from "../components/modals/ExperienceModal";
 import ForceGraph from "../components/ForceGraph";
 import { fetchVehicles, fetchChargingStations, fetchBatteries, fetchSolarPanels, fetchExperiences, fetchRequests } from "../services/api";
 
@@ -18,6 +19,8 @@ const Home = () => {
         negative: false,
     });
     const [isRequestModalOpen, setIsRequestModalOpen] = useState(false); // Modal open state
+    const [isExperienceModalOpen, setIsExperienceModalOpen] = useState(false);
+
     const [requests, setRequests] = useState([]);
     const [latestRequest, setLatestRequest] = useState(null);
 
@@ -109,19 +112,10 @@ const Home = () => {
         setShowSidebar(true);
     };
 
-    //const handleAddEntityClick = () => navigate('/add-entity');
-    //const handleViewEntitiesClick = () => navigate('/view-entities');;
-    //const handleExperienceClick = () => navigate('/experience');
-    //const handleRequestClick = () => setIsRequestModalOpen(true);
-    //const closeRequestModal = () => setIsRequestModalOpen(false);
-
-
-
     const handleSubmit = (newRequest) => {
         setRequests((prevRequests) => [...prevRequests, newRequest]);
         setLatestRequest(newRequest);
-        setIsRequestModalOpen(false)
-        //closeRequestModal();
+        setIsRequestModalOpen(false);
     };
 
     return (
@@ -179,7 +173,7 @@ const Home = () => {
                                 View Entities
                             </button>
 
-                            <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l" onClick={() => navigate('/experience')}>
+                            <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l" onClick={() => setIsExperienceModalOpen(true)}>
                                 Experience
                             </button>
                             <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l" onClick={() => setIsRequestModalOpen(true)}>
@@ -243,6 +237,13 @@ const Home = () => {
                 vehicles={vehicles}
                 batteries={batteries}
                 onSubmit={handleSubmit} />
+
+            <ExperienceModal
+                isOpen={isExperienceModalOpen}
+                closeExperienceModal={() => setIsExperienceModalOpen(false)}
+                vehicles={vehicles}
+                batteries={batteries} />
+
 
             <Routes>
                 <Route path="/add-entity" element={<AddEntity />} />

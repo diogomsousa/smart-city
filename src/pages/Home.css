@@ -4,7 +4,7 @@
 
 .requests-section {
     margin-top: auto;
-    padding: 0.5rem;
+    padding: 0.3rem;
 }
 
 .requests-cards {
@@ -12,10 +12,9 @@
     flex-direction: column;
     overflow-y: auto;
     overflow-x: hidden;
-    max-height: 300px;
+    max-height: 500px;
     padding-right: 8px;
 }
-
 
 .request-card {
     background-color: #f9f9f9;
@@ -39,4 +38,14 @@
 
 .filterLabel {
     vertical-align: middle;
+}
+
+
+/* Graph container */
+.graph-container {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
 }

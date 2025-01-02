@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import './RequestModal.css'; // Your CSS for styling
-import { postRequest } from '../services/api';
+import { postRequest } from '../../services/api';
 
 const RequestModal = ({ isOpen, closeRequestModal, onSubmit, vehicles, batteries }) => {
     if (!isOpen) return null;
