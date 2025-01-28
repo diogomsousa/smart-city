@@ -1,28 +1,60 @@
-import React, { useState } from 'react'
+import React, { useState } from 'react';
+import './ExperienceModal.css';
+import { postExperience } from "../../services/api";
 
-export default function ExperienceModal({ isOpen, closeExperienceModal, vehicles, batteries }) {
+export default function ExperienceModal({ isOpen, closeExperienceModal, vehicles, batteries, chargingStations, solarPanels }) {
     if (!isOpen) return null;
 
     const [filter, setFilter] = useState('vehicle');
 
     const [experience, setExperience] = useState({
-        experienceType: "",
-        vehicle: "",
-        chargingStation: "",
-        battery: "",
-        solarPanel: "",
+        experienceType: "vehicle",
+        vehicle: null,
+        chargingStation: null,
+        battery: null,
+        solarPanel: null,
         feedback: "",
-        timeAgo: "",
     });
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
+
+        try {
+
+            let dataToPost;
+
+            console.log(experience);
+
+            if (experience.experienceType === "vehicle") {
+                dataToPost = {
+                    vehicle: { id: experience.vehicle },
+                    chargingStation: { id: experience.chargingStation },
+                    battery: null,
+                    solarPanel: null,
+                    feedback: experience.feedback,
+                };
+            } else {
+                dataToPost = {
+                    battery: { id: experience.battery },
+                    solarPanel: { id: experience.solarPanel },
+                    chargingStation: null,
+                    vehicle: null,
+                    feedback: experience.feedback,
+                };
+            }
+
+            await postExperience(dataToPost);
+            closeExperienceModal();
+
+        } catch (error) {
+            throw new Error(`Error posting experience: ${error.message}`);
+        }
     };
 
     const handleFilterChange = (e) => {
         const newFilter = e.target.value;
         setFilter(newFilter);
-        setExperience((prevExperience) => ({ ...prevExperience, experienceType: newFilter, vehicle: null, battery: null }));
+        setExperience((prevExperience) => ({ ...prevExperience, experienceType: newFilter, vehicle: null, battery: null, chargingStation: null, solarPanel: null }));
     };
 
     const handleChange = (e) => {
@@ -79,6 +111,21 @@ export default function ExperienceModal({ isOpen, closeExperienceModal, vehicles
                                     ))}
                                 </select>
                             </div>
+                            <div className="mb-4">
+                                <label htmlFor="chargingStation" className="block text-gray-700 text-sm font-bold mb-2">
+                                    Charging Stations
+                                </label>
+                                <select id="chargingStation" name="chargingStation" className="shadow border border-gray-300 rounded w-full py-2 px-3 text-gray-700"
+                                    value={experience.chargingStation || ""}
+                                    onChange={handleChange}>
+                                    <option value="">Select a charging station</option>
+                                    {chargingStations.map((c) => (
+                                        <option key={c.id} value={c.id}>
+                                            {c.locationType} ({c.zipCode})
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
                         </div>
                     )}
 
@@ -100,8 +147,36 @@ export default function ExperienceModal({ isOpen, closeExperienceModal, vehicles
                                     ))}
                                 </select>
                             </div>
+                            <div className="mb-4">
+                                <label htmlFor="solarPanel" className="block text-gray-700 text-sm font-bold mb-2">
+                                    Solar Panels
+                                </label>
+                                <select id="solarPanel" name="solarPanel" className="shadow border border-gray-300 rounded w-full py-2 px-3 text-gray-700"
+                                    value={experience.solarPanel || ""}
+                                    onChange={handleChange}>
+                                    <option value="">Select a solar panel</option>
+                                    {solarPanels.map((s) => (
+                                        <option key={s.id} value={s.id}>
+                                            {s.modelNumber}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
                         </div>
                     )}
+
+                    <div className="mb-4">
+                        <label htmlFor="feedback" className="block text-gray-700 text-sm font-bold mb-2">
+                            Feedback
+                        </label>
+                        <select id="feedback" name="feedback" className="shadow border border-gray-300 rounded w-full py-2 px-3 text-gray-700"
+                            onChange={handleChange}>
+                            <option value="">Select feedback</option>
+                            <option value="true">Positive</option>
+                            <option value="false">Negative</option>
+                        </select>
+                    </div>
+
                     <div className="experienceModal-buttons flex justify-end gap-4 mt-4">
                         <button
                             type="button"

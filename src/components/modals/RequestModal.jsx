@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import './RequestModal.css'; // Your CSS for styling
-import { postRequest } from '../../services/api';
+import { postRequest } from "../../services/api";
 
-const RequestModal = ({ isOpen, closeRequestModal, onSubmit, vehicles, batteries }) => {
+const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batteries, onPostSuccess }) => {
     if (!isOpen) return null;
 
     const [filter, setFilter] = useState('vehicle'); // Initialize with default filter
@@ -29,9 +29,35 @@ const RequestModal = ({ isOpen, closeRequestModal, onSubmit, vehicles, batteries
         setRequest((prevRequest) => ({ ...prevRequest, distance }));
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        onSubmit(request); // Pass the created request to Home.jsx
+
+        try {
+            let requestToPost;
+            if (request.requestType === "vehicle") {
+                requestToPost = {
+                    vehicle: { id: request.vehicle },
+                    battery: null,
+                    distance: request.distance,
+                    requestType: request.requestType
+                };
+            } else {
+                requestToPost = {
+                    battery: { id: request.battery },
+                    vehicle: null,
+                    distance: request.distance,
+                    requestType: request.requestType
+                };
+            }
+
+            latestRequest(request);
+            await postRequest(requestToPost);
+            onPostSuccess();
+            closeRequestModal();
+
+        } catch (error) {
+            throw new Error(`Error posting request: ${error.message}`);
+        }
     };
 
     return (

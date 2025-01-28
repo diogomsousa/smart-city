@@ -11,7 +11,6 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
   const [batteries, setBatteries] = useState([]);
   const [solarPanels, setSolarPanels] = useState([]);
   const [experiences, setExperiences] = useState([]);
-  const [selectedNode, setSelectedNode] = useState(null);
   const [dimensions, setDimensions] = useState({
     width: window.innerWidth * 0.8, // 80% of the window width
     height: window.innerHeight * 0.8 // 80% of the window height
@@ -19,20 +18,26 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
 
   function haversineDistance(lat1, lon1, lat2, lon2) {
     const R = 6371;
-    console.log(lat1, lon1, lat2, lon2);
-
     const toRadians = (degrees) => degrees * (Math.PI / 180);
-
     const dLat = toRadians(lat2 - lat1);
     const dLon = toRadians(lon2 - lon1);
-
     const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
       Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) *
       Math.sin(dLon / 2) * Math.sin(dLon / 2);
-
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-
     return R * c; // Distance in kilometers
+  }
+
+  function getLinkColor(relatedExperiences) {
+    const positiveFeedbacks = relatedExperiences.filter(exp => exp.feedback === true).length;
+    const negativeFeedbacks = relatedExperiences.filter(exp => exp.feedback === false).length;
+
+    if (positiveFeedbacks > negativeFeedbacks) {
+      return 'green';
+    } else if (negativeFeedbacks > positiveFeedbacks) {
+      return 'red';
+    }
+    return '#999'; // Default color 
   }
 
   useEffect(() => {
@@ -71,7 +76,6 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
 
   useEffect(() => {
     const { width, height } = dimensions;
-
     const svg = d3.select(svgRef.current)
       .attr('width', width)
       .attr('height', height);
@@ -80,11 +84,23 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
     let filteredStations = [];
     let filteredSolarPanels = [];
 
-    const targetVehicle = vehicles.find(vehicle => vehicle.id === parseInt(latestRequest?.vehicle));
-    const targetBattery = batteries.find(battery => battery.id === parseInt(latestRequest?.battery));
+    let targetVehicle;
+    let targetBattery;
 
-    if (latestRequest && targetVehicle) {
+    if (latestRequest) {
+      if (latestRequest.vehicle) {
+        targetVehicle = vehicles.find(vehicle => vehicle.id === parseInt(latestRequest.vehicle));
+      } else if (latestRequest.battery) {
+        targetBattery = batteries.find(battery => battery.id === parseInt(latestRequest.battery));
+      }
+    }
+
+
+    let filteredVehicles;
+
+    if (targetVehicle) {
       filteredStations = stations.filter(station => {
+
         const dist = haversineDistance(
           parseFloat(targetVehicle.latitude),
           parseFloat(targetVehicle.longitude),
@@ -93,6 +109,8 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
         );
         return dist <= latestRequest.distance;
       });
+
+      filteredVehicles = vehicles.filter(vehicle => vehicle.id == targetVehicle.id);
 
       // nodes for vehicles and stations
       nodes = [
@@ -104,7 +122,7 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
           label: `${station.locationType} (${station.zipCode})`,
           originalRadius: 10,
         })),
-        ...vehicles.map(vehicle => ({
+        ...filteredVehicles.map(vehicle => ({
           ...vehicle,
           id: `vehicle_${vehicle.id}`,
           type: 'vehicle',
@@ -113,7 +131,7 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
         }))
       ];
 
-    } else if (latestRequest && targetBattery) {
+    } else if (targetBattery) {
 
       filteredSolarPanels = solarPanels.filter(solarPanel => {
         const dist = haversineDistance(
@@ -178,34 +196,24 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
     }
 
     let links = [];
-    let linkColor = '#999';
+    let relatedExperiences;
+    let linkColor;
 
     if (latestRequest && targetVehicle) {
-      vehicles.forEach(vehicle => {
+      filteredVehicles.forEach(vehicle => {
         filteredStations.forEach(station => {
 
           if (vehicle.connectorType.toLowerCase() === station.connectorType.toLowerCase()) {
-            // Encontrar as experiências relacionadas ao veículo e estação
-            const relatedExperiences = experiences.filter(exp =>
+            relatedExperiences = experiences.filter(exp =>
               exp.vehicle.id === vehicle.id && exp.chargingStation.id === station.id
             );
 
-            // Contagem de feedbacks positivos e negativos
-            const positiveFeedbacks = relatedExperiences.filter(exp => exp.feedback === true).length;
-            const negativeFeedbacks = relatedExperiences.filter(exp => exp.feedback === false).length;
+            linkColor = getLinkColor(relatedExperiences);
 
-            // Determinação da cor da ligação
-            if (positiveFeedbacks > negativeFeedbacks) {
-              linkColor = 'green'; // Mais feedbacks positivos, cor verde
-            } else if (negativeFeedbacks > positiveFeedbacks) {
-              linkColor = 'red'; // Mais feedbacks negativos, cor vermelha
-            }
-
-            // Adiciona a ligação ao array com a cor correta
             links.push({
               source: `vehicle_${vehicle.id}`,
               target: `station_${station.id}`,
-              color: linkColor, // Cor da ligação com base nos feedbacks
+              color: linkColor,
             });
           }
         });
@@ -214,7 +222,12 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
       batteries.forEach(battery => {
         solarPanels.forEach(solarPanel => {
           if (battery.minVoltage >= solarPanel.minVoltage && battery.maxVoltage <= solarPanel.maxVoltage) {
-            let linkColor = '#999';
+            relatedExperiences = experiences.filter(exp =>
+              exp.battery.id === battery.id && exp.solarPanel.id === solarPanel.id
+            );
+
+            linkColor = getLinkColor(relatedExperiences);
+
             links.push({
               source: `battery_${battery.id}`,
               target: `solarPanel_${solarPanel.id}`,
@@ -224,40 +237,30 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
         })
       })
     } else {
-      // Se request.vehicle for null, criamos as ligações para todos os nós
       vehicles.forEach(vehicle => {
         stations.forEach(station => {
-
           if (vehicle.connectorType.toLowerCase() === station.connectorType.toLowerCase()) {
-            // Encontrar as experiências relacionadas ao veículo e estação
-            const relatedExperiences = experiences.filter(exp =>
-              exp.vehicle.id === vehicle.id && exp.chargingStation.id === station.id
+            relatedExperiences = experiences.filter(exp =>
+              exp.vehicle && exp.vehicle.id === vehicle.id && exp.chargingStation && exp.chargingStation.id === station.id
             );
 
-            // Contagem de feedbacks positivos e negativos
-            const positiveFeedbacks = relatedExperiences.filter(exp => exp.feedback === true).length;
-            const negativeFeedbacks = relatedExperiences.filter(exp => exp.feedback === false).length;
+            linkColor = getLinkColor(relatedExperiences);
 
-            // Determinação da cor da ligação
-            if (positiveFeedbacks > negativeFeedbacks) {
-              linkColor = 'green'; // Mais feedbacks positivos, cor verde
-            } else if (negativeFeedbacks > positiveFeedbacks) {
-              linkColor = 'red'; // Mais feedbacks negativos, cor vermelha
-            }
-
-            // Adiciona a ligação ao array com a cor correta
             links.push({
               source: `vehicle_${vehicle.id}`,
               target: `station_${station.id}`,
-              color: linkColor, // Cor da ligação com base nos feedbacks
+              color: linkColor,
             });
           }
 
-
-          // Ligações para baterias e painéis solares
           batteries.forEach(battery => {
             if (station.minPowerRange >= battery.minPowerRange && station.maxPowerRange <= battery.maxPowerRange) {
-              let linkColor = '#999';
+              relatedExperiences = experiences.filter(exp =>
+                exp.battery && exp.battery.id === battery.id && exp.chargingStation && exp.chargingStation.id === station.id
+              );
+
+              linkColor = getLinkColor(relatedExperiences);
+
               links.push({
                 source: `station_${station.id}`,
                 target: `battery_${battery.id}`,
@@ -266,7 +269,12 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
 
               solarPanels.forEach(solarPanel => {
                 if (battery.minVoltage >= solarPanel.minVoltage && battery.maxVoltage <= solarPanel.maxVoltage) {
-                  let linkColor = '#999';
+                  relatedExperiences = experiences.filter(exp =>
+                    exp.solarPanel && exp.solarPanel.id === solarPanel.id && exp.battery && exp.battery.id === battery.id
+                  );
+
+                  linkColor = getLinkColor(relatedExperiences);
+
                   links.push({
                     source: `battery_${battery.id}`,
                     target: `solarPanel_${solarPanel.id}`,
@@ -280,7 +288,6 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
       });
     }
 
-    // Apply the feedback filter
     const filteredLinks = links.filter(link => {
       if (selectedFeedback.positive && selectedFeedback.negative) {
         return true;
@@ -293,83 +300,45 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
       }
     });
 
-    // Filter nodes and links based on the selected node
-    let filteredNodes = nodes;
-    let filteredLinksData = filteredLinks;
-
-    if (selectedNode) {
-      // Get the selected node's id and filter connected nodes and links
-      const selectedNodeId = selectedNode.id;
-      const connectedNodes = new Set();
-
-      filteredLinks.forEach(link => {
-        if (link.source === selectedNodeId || link.target === selectedNodeId) {
-          connectedNodes.add(link.source);
-          connectedNodes.add(link.target);
-        }
-      });
-
-      filteredNodes = nodes.filter(node => {
-        return filteredNodeIds.has(node.id) || links.every(link => link.source !== node.id && link.target !== node.id);
-      });
-      filteredLinksData = filteredLinks.filter(link => connectedNodes.has(link.source) && connectedNodes.has(link.target));
-    }
-
-    // Now filter the nodes based on whether they have any remaining valid connections
-    const filteredNodeIds = new Set();
-    filteredLinksData.forEach(link => {
-      filteredNodeIds.add(link.source);
-      filteredNodeIds.add(link.target);
-    });
-
-    // Filter out the nodes that do not have any valid links
-    filteredNodes = nodes.filter(node => filteredNodeIds.has(node.id) || links.every(link => link.source !== node.id && link.target !== node.id));
-
-    const simulation = d3.forceSimulation(filteredNodes)
-      .force('link', d3.forceLink(filteredLinksData).id(d => d.id).distance(100))
-      .force('charge', d3.forceManyBody().strength(-300)) // Increase repulsion strength
+    const simulation = d3.forceSimulation(nodes)
+      .force('link', d3.forceLink(filteredLinks).id(d => d.id).distance(100))
+      .force('charge', d3.forceManyBody().strength(-300))
       .force('center', d3.forceCenter(width / 2, height / 2))
-      .force('collision', d3.forceCollide().radius(20)); // Prevent overlap
+      .force('collision', d3.forceCollide().radius(20));
 
-
-    // Render links with the color logic and thicker edges for green or red links
     const link = svg.selectAll('.link')
-      .data(filteredLinksData)
+      .data(filteredLinks)
       .enter()
       .append('line')
       .attr('class', 'link')
-      .style('stroke', d => d.color)  // Use the color from the link data
+      .style('stroke', d => d.color)
       .style('stroke-opacity', 0.6)
-      .style('stroke-width', d => d.color === 'green' || d.color === 'red' ? 4 : 2);  // Thicker edges for green or red links
+      .style('stroke-width', d => d.color === 'green' || d.color === 'red' ? 4 : 2);
 
     link.on('click', (event, d) => {
-      // Call the parent callback function with the link data
       onLinkClick(d);
     });
 
-    // Render nodes (vehicles and stations)
     const node = svg.selectAll('.node')
-      .data(filteredNodes)
+      .data(nodes)
       .enter()
       .append('circle')
       .attr('class', 'node')
-      .attr('r', d => d.type === 'station' ? d.originalRadius : 10)  // Set radius based on node type and linked vehicles
+      .attr('r', d => d.type === 'station' ? d.originalRadius : 10)
       .style('fill', d => d.color)
       .call(d3.drag()
         .on('start', dragstarted)
         .on('drag', dragged)
         .on('end', dragended))
       .on('click', (event, d) => {
-        setSelectedNode(d);  // Set the clicked node as the selected node
-        onNodeClick(d);  // Call the onNodeClick function passed from parent
+        onNodeClick(d);
       });
 
     node.append('title')
       .text(d => d.label);
 
-    // Add labels for nodes
     const label = svg.selectAll('.label')
-      .data(filteredNodes)
+      .data(nodes)
       .enter()
       .append('text')
       .attr('class', 'label')
@@ -378,7 +347,6 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
       .style('font-size', '10px')
       .text(d => d.label);
 
-    // Update positions during simulation tick
     simulation.on('tick', () => {
       link
         .attr('x1', d => d.source.x)
@@ -415,29 +383,9 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
     return () => {
       svg.selectAll('*').remove();
     };
-  }, [stations, vehicles, experiences, zoomLevel, selectedFeedback, onNodeClick, onLinkClick, selectedNode, dimensions]);
+  }, [stations, vehicles, experiences, zoomLevel, selectedFeedback, onNodeClick, onLinkClick, dimensions]);
 
-  return (
-    <div>
-      <svg ref={svgRef}></svg>
-
-      {/* Render the "Back" button if a node is selected */}
-      {selectedNode && (
-        <button
-          className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l"
-          style={{
-            position: 'absolute',
-            top: '20px',
-            right: '20px',  // Move the button to the right
-            zIndex: 10
-          }}
-          onClick={() => setSelectedNode(null)} // Reset the selected node when the button is clicked
-        >
-          Back
-        </button>
-      )}
-    </div>
-  );
+  return <svg ref={svgRef}></svg>;
 };
 
 export default ForceGraph;

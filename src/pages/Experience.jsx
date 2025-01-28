@@ -21,7 +21,6 @@ export default function Experience() {
         battery: "",
         solarPanel: "",
         feedback: "",
-        timeAgo: "",
     });
 
     const [filter, setFilter] = useState('vehicle');

@@ -9,7 +9,7 @@ import LinkSidebar from "../components/sidebars/LinkSidebar";
 import RequestModal from "../components/modals/RequestModal";
 import ExperienceModal from "../components/modals/ExperienceModal";
 import ForceGraph from "../components/ForceGraph";
-import { fetchVehicles, fetchChargingStations, fetchBatteries, fetchSolarPanels, fetchExperiences, fetchRequests } from "../services/api";
+import { fetchVehicles, fetchChargingStations, fetchBatteries, fetchSolarPanels, fetchExperiences, fetchRequests, postRequest } from "../services/api";
 
 const Home = () => {
     const [selectedNode, setSelectedNode] = useState(null);  // Track selected node
@@ -33,6 +33,8 @@ const Home = () => {
     const [chargingStations, setChargingStations] = useState([]);
     const [experiences, setExperiences] = useState([]);
     const [showSidebar, setShowSidebar] = useState(true); // Controls the visibility of the sidebar
+
+    const [refresh, setRefresh] = useState(false);
 
     const navigate = useNavigate();
 
@@ -64,7 +66,7 @@ const Home = () => {
         };
 
         fetchData();
-    }, []);
+    }, [refresh]); // Trigger fetchData whenever `refresh` changes
 
     const handleFeedbackChange = (event) => {
         const { value, checked } = event.target;
@@ -81,42 +83,45 @@ const Home = () => {
     };
 
 
+    const handleNodeClick = (nodeData) => {
+        setIsRequestModalOpen(true);
+    }
+
+
     //LinkSidebar display
     const handleLinkClick = (linkData) => {
 
-
         console.log(linkData);
-        const station = linkData.target;
-        const vehicle = linkData.source;
-
-        let stationId = station.id;
-        let vehicleId = vehicle.id;
-
-        let resultStation = stationId.replace(/\D/g, '');
-        let resultVehicle = vehicleId.replace(/\D/g, '');
-
-        let numStation = parseInt(resultStation, 10);
-        let numVehicle = parseInt(resultVehicle, 10);
-
-        console.log("Station", station);
-        console.log("Vehicle", vehicle);
-
-        const relatedExperiences = experiences.filter(
-            (exp) => exp.vehicle.id === numVehicle && exp.chargingStation.id === numStation
-        );
-
-        console.log("Related Experiences:", relatedExperiences);
+        const target = linkData.target;
+        const source = linkData.source;
 
 
-        setSelectedLink({ vehicle, station, experiences: relatedExperiences });
+
+        setSelectedLink({ target, source });
+
+
+
+        // console.log("Related Experiences:", relatedExperiences);
+
+
+        // setSelectedLink({ target, source, experiences: relatedExperiences });
         setShowSidebar(true);
     };
 
-    const handleSubmit = (newRequest) => {
-        setRequests((prevRequests) => [...prevRequests, newRequest]);
+    const handleSubmit = async (newRequest) => {
+        //setRequests((prevRequests) => [...prevRequests, newRequest]);
+        await postRequest(newRequest);
         setLatestRequest(newRequest);
         setIsRequestModalOpen(false);
     };
+
+    const handleRefresh = () => {
+        setRefresh((prev) => !prev);
+    };
+
+    const getLatestRequest = (newRequest) => {
+        setLatestRequest(newRequest);
+    }
 
     return (
         <div className="App">
@@ -218,6 +223,7 @@ const Home = () => {
                     selectedVehicle={selectedVehicle}
                     setSelectedVehicle={setSelectedVehicle}
                     setSelectedDistance={setSelectedDistance}
+                    onNodeClick={handleNodeClick}
                     onLinkClick={handleLinkClick}
                     latestRequest={latestRequest}
                 />
@@ -226,7 +232,14 @@ const Home = () => {
             {/* Conditionally render the LinkSidebar component based on selectedLink */}
             {
                 showSidebar && selectedLink && (
-                    <LinkSidebar selectedLink={selectedLink} handleBackClick={handleBackClick} />
+                    <LinkSidebar
+                        selectedLink={selectedLink}
+                        handleBackClick={handleBackClick}
+                        vehicles={vehicles}
+                        batteries={batteries}
+                        solarPanels={solarPanels}
+                        chargingStations={chargingStations}
+                        experiences={experiences} />
                 )
             }
 
@@ -236,13 +249,17 @@ const Home = () => {
                 closeRequestModal={() => setIsRequestModalOpen(false)}
                 vehicles={vehicles}
                 batteries={batteries}
-                onSubmit={handleSubmit} />
+                latestRequest={getLatestRequest}
+                onSubmit={handleSubmit}
+                onPostSuccess={handleRefresh} />
 
             <ExperienceModal
                 isOpen={isExperienceModalOpen}
                 closeExperienceModal={() => setIsExperienceModalOpen(false)}
                 vehicles={vehicles}
-                batteries={batteries} />
+                batteries={batteries}
+                chargingStations={chargingStations}
+                solarPanels={solarPanels} />
 
 
             <Routes>

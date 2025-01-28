@@ -349,7 +349,6 @@ export default function ViewEntities() {
                                 <th className="px-4 py-2">Vehicle</th>
                                 <th className="px-4 py-2">Charging Station</th>
                                 <th className="px-4 py-2">Feedback</th>
-                                <th className="px-4 py-2">Time Ago</th>
                                 <th className="px-4 py-2">X</th>
                             </tr>
                         </thead>
@@ -358,12 +357,11 @@ export default function ViewEntities() {
                                 experiences.map((experience, index) => (
                                     <tr key={experience.id}>
                                         <td className="border px-4 py-2">{index + 1}</td>
-                                        <td className="border px-4 py-2">{experience.vehicle.brand}</td>
-                                        <td className="border px-4 py-2">{experience.chargingStation.zipCode}</td>
+                                        <td className="border px-4 py-2">{experience.vehicle}</td>
+                                        <td className="border px-4 py-2">{experience.chargingStation}</td>
                                         <td className="border px-4 py-2">
                                             {experience.feedback ? "Positive" : "Negative"}
                                         </td>
-                                        <td className="border px-4 py-2">{experience.timeAgo}</td>
                                         <td className="border px-4 py-2">
                                             <button
                                                 className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button"
