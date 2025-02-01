@@ -3,7 +3,6 @@ import "../App.css";
 import './Home.css';
 import { useNavigate, Route, Routes } from 'react-router-dom';
 import AddEntity from "./AddEntity";
-import Experience from "./Experience";
 import ViewEntities from "./ViewEntities";
 import LinkSidebar from "../components/sidebars/LinkSidebar";
 import RequestModal from "../components/modals/RequestModal";
@@ -265,7 +264,6 @@ const Home = () => {
             <Routes>
                 <Route path="/add-entity" element={<AddEntity />} />
                 <Route path="/view-entities" element={<ViewEntities />} />
-                <Route path="/experience" element={<Experience />} />
             </Routes>
         </div >
     );
