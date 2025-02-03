@@ -84,33 +84,35 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
     let filteredStations = [];
     let filteredSolarPanels = [];
 
-    let targetVehicle;
-    let targetBattery;
+    let targetVehicle = null;
+    let targetBattery = null;
+
+    console.log(latestRequest);
 
     if (latestRequest) {
       if (latestRequest.vehicle) {
-        targetVehicle = vehicles.find(vehicle => vehicle.id === parseInt(latestRequest.vehicle));
+        targetVehicle = vehicles.find(vehicle => vehicle.id === Number(latestRequest.vehicle));
       } else if (latestRequest.battery) {
-        targetBattery = batteries.find(battery => battery.id === parseInt(latestRequest.battery));
+        targetBattery = batteries.find(battery => battery.id === Number(latestRequest.battery));
       }
     }
 
 
-    let filteredVehicles;
+    let filteredVehicles = [];
 
     if (targetVehicle) {
       filteredStations = stations.filter(station => {
 
         const dist = haversineDistance(
-          parseFloat(targetVehicle.latitude),
-          parseFloat(targetVehicle.longitude),
-          parseFloat(station.latitude),
-          parseFloat(station.longitude)
+          Number(targetVehicle.latitude),
+          Number(targetVehicle.longitude),
+          Number(station.latitude),
+          Number(station.longitude)
         );
         return dist <= latestRequest.distance;
       });
 
-      filteredVehicles = vehicles.filter(vehicle => vehicle.id == targetVehicle.id);
+      filteredVehicles = vehicles.filter(vehicle => vehicle.id == Number(targetVehicle.id));
 
       // nodes for vehicles and stations
       nodes = [
@@ -135,10 +137,10 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
 
       filteredSolarPanels = solarPanels.filter(solarPanel => {
         const dist = haversineDistance(
-          parseFloat(targetBattery.latitude),
-          parseFloat(targetBattery.longitude),
-          parseFloat(solarPanel.latitude),
-          parseFloat(solarPanel.longitude)
+          Number(targetBattery.latitude),
+          Number(targetBattery.longitude),
+          Number(solarPanel.latitude),
+          Number(solarPanel.longitude)
         );
         return dist <= latestRequest.distance;
       });
@@ -196,17 +198,21 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
     }
 
     let links = [];
-    let relatedExperiences;
+    let relatedExperiences = [];
     let linkColor;
 
-    if (latestRequest && targetVehicle) {
+    console.log(targetVehicle, targetBattery, latestRequest);
+
+
+    if (targetVehicle != null) {
       filteredVehicles.forEach(vehicle => {
         filteredStations.forEach(station => {
 
           if (vehicle.connectorType.toLowerCase() === station.connectorType.toLowerCase()) {
             relatedExperiences = experiences.filter(exp =>
-              exp.vehicle.id === vehicle.id && exp.chargingStation.id === station.id
+              exp.vehicle?.id === vehicle.id && exp.chargingStation?.id === station.id
             );
+
 
             linkColor = getLinkColor(relatedExperiences);
 
@@ -218,7 +224,7 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
           }
         });
       });
-    } else if (latestRequest && targetBattery) {
+    } else if (targetBattery != null) {
       batteries.forEach(battery => {
         solarPanels.forEach(solarPanel => {
           if (battery.minVoltage >= solarPanel.minVoltage && battery.maxVoltage <= solarPanel.maxVoltage) {

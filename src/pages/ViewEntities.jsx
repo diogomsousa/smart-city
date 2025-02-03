@@ -201,6 +201,7 @@ export default function ViewEntities() {
                         <thead>
                             <tr>
                                 <th className="px-4 py-2">#</th>
+                                <th className="px-4 py-2">Id</th>
                                 <th className="px-4 py-2">Brand</th>
                                 <th className="px-4 py-2">Model</th>
                                 <th className="px-4 py-2">Port Location</th>
@@ -216,6 +217,7 @@ export default function ViewEntities() {
                                 vehicles.map((vehicle, index) => (
                                     <tr key={vehicle.id}>
                                         <td className="border px-4 py-2">{index + 1}</td>
+                                        <td className="border px-4 py-2">{vehicle.id}</td>
                                         <td className="border px-4 py-2">{vehicle.brand}</td>
                                         <td className="border px-4 py-2">{vehicle.model}</td>
                                         <td className="border px-4 py-2">{vehicle.portLocation}</td>

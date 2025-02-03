@@ -7,7 +7,8 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
 
     const [filter, setFilter] = useState('vehicle'); // Initialize with default filter
     const [request, setRequest] = useState({
-        requestType: 'vehicle',
+        requestType: 'charging',
+        entityType: 'vehicle',
         vehicle: null,
         battery: null,
         distance: 50,
@@ -16,7 +17,7 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
     const handleFilterChange = (e) => {
         const newFilter = e.target.value;
         setFilter(newFilter);
-        setRequest((prevRequest) => ({ ...prevRequest, requestType: newFilter, vehicle: null, battery: null }));
+        setRequest((prevRequest) => ({ ...prevRequest, requestType: 'charging', entityType: newFilter, vehicle: null, battery: null }));
     };
 
     const handleChange = (e) => {
@@ -34,19 +35,21 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
 
         try {
             let requestToPost;
-            if (request.requestType === "vehicle") {
+            if (request.entityType === "vehicle") {
                 requestToPost = {
                     vehicle: { id: request.vehicle },
                     battery: null,
+                    requestType: request.requestType,
                     distance: request.distance,
-                    requestType: request.requestType
+                    entityType: request.entityType
                 };
             } else {
                 requestToPost = {
                     battery: { id: request.battery },
                     vehicle: null,
+                    requestType: request.requestType,
                     distance: request.distance,
-                    requestType: request.requestType
+                    entityType: request.entityType
                 };
             }
 
@@ -66,7 +69,7 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
                 <form onSubmit={handleSubmit}>
                     <div className="mb-4">
                         <label className="block text-gray-700 text-sm font-bold mb-2">
-                            Request Type
+                            Entity Type
                         </label>
                         <div className="flex items-center">
                             <label className="mr-4">
@@ -90,6 +93,11 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
                                 Battery
                             </label>
                         </div>
+                    </div>
+
+                    <div className='mb-4'>
+                        <input defaultChecked id="checked-checkbox" type="checkbox" value="" className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded-sm focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" />
+                        <label htmlFor="checked-checkbox" className="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">{" "} Charging</label>
                     </div>
 
                     {/* Request Vehicle Form */}

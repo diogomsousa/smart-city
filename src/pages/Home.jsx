@@ -89,14 +89,9 @@ const Home = () => {
 
     //LinkSidebar display
     const handleLinkClick = (linkData) => {
-
-        console.log(linkData);
-        const target = linkData.target;
         const source = linkData.source;
-
-
-
-        setSelectedLink({ target, source });
+        const target = linkData.target;
+        setSelectedLink({ source, target });
 
 
 
@@ -184,13 +179,13 @@ const Home = () => {
                                 Request
                             </button>
 
-                            {selectedNode && (
+                            {/* {selectedNode && (
                                 <div>
                                     <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l" onClick={handleBackClick}>
                                         Back
                                     </button>
                                 </div>
-                            )}
+                            )} */}
                         </div>
                     </div>
                 </div>
@@ -258,7 +253,8 @@ const Home = () => {
                 vehicles={vehicles}
                 batteries={batteries}
                 chargingStations={chargingStations}
-                solarPanels={solarPanels} />
+                solarPanels={solarPanels}
+                onPostSuccess={handleRefresh} />
 
 
             <Routes>
