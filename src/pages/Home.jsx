@@ -195,7 +195,7 @@ const Home = () => {
                     <div className="requests-cards">
                         {requests.map((req, index) => (
                             <div key={index} className="request-card bg-gray-200 p-4 mb-2 rounded">
-                                <p className="text-sm font-medium text-gray-800">Type: {req.requestType}</p>
+                                <p className="text-sm font-medium text-gray-800">Type: {req.entityType}</p>
                                 {req.vehicle && (
                                     <p className="text-sm text-gray-600">Vehicle: {req.vehicle.brand} {req.vehicle.model}</p>
                                 )}

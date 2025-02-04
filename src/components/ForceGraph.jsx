@@ -87,8 +87,6 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
     let targetVehicle = null;
     let targetBattery = null;
 
-    console.log(latestRequest);
-
     if (latestRequest) {
       if (latestRequest.vehicle) {
         targetVehicle = vehicles.find(vehicle => vehicle.id === Number(latestRequest.vehicle));
@@ -201,8 +199,6 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
     let relatedExperiences = [];
     let linkColor;
 
-    console.log(targetVehicle, targetBattery, latestRequest);
-
 
     if (targetVehicle != null) {
       filteredVehicles.forEach(vehicle => {
@@ -213,13 +209,21 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
               exp.vehicle?.id === vehicle.id && exp.chargingStation?.id === station.id
             );
 
-
             linkColor = getLinkColor(relatedExperiences);
+
+            // Calculate the distance
+            const dist = haversineDistance(
+              Number(vehicle.latitude),
+              Number(vehicle.longitude),
+              Number(station.latitude),
+              Number(station.longitude)
+            );
 
             links.push({
               source: `vehicle_${vehicle.id}`,
               target: `station_${station.id}`,
               color: linkColor,
+              distance: dist.toFixed(2)
             });
           }
         });
@@ -229,15 +233,24 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
         solarPanels.forEach(solarPanel => {
           if (battery.minVoltage >= solarPanel.minVoltage && battery.maxVoltage <= solarPanel.maxVoltage) {
             relatedExperiences = experiences.filter(exp =>
-              exp.battery.id === battery.id && exp.solarPanel.id === solarPanel.id
+              exp.battery?.id === battery.id && exp.solarPanel?.id === solarPanel.id
             );
 
             linkColor = getLinkColor(relatedExperiences);
+
+            // Calculate the distance
+            const dist = haversineDistance(
+              Number(battery.latitude),
+              Number(battery.longitude),
+              Number(solarPanel.latitude),
+              Number(solarPanel.longitude)
+            );
 
             links.push({
               source: `battery_${battery.id}`,
               target: `solarPanel_${solarPanel.id}`,
               color: linkColor,
+              distance: dist.toFixed(2)
             });
           }
         })
@@ -247,44 +260,71 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
         stations.forEach(station => {
           if (vehicle.connectorType.toLowerCase() === station.connectorType.toLowerCase()) {
             relatedExperiences = experiences.filter(exp =>
-              exp.vehicle && exp.vehicle.id === vehicle.id && exp.chargingStation && exp.chargingStation.id === station.id
+              exp.vehicle?.id === vehicle.id && exp.chargingStation?.id === station.id
             );
 
             linkColor = getLinkColor(relatedExperiences);
+
+            // Calculate the distance
+            const dist = haversineDistance(
+              Number(vehicle.latitude),
+              Number(vehicle.longitude),
+              Number(station.latitude),
+              Number(station.longitude)
+            );
 
             links.push({
               source: `vehicle_${vehicle.id}`,
               target: `station_${station.id}`,
               color: linkColor,
+              distance: dist.toFixed(2) // Store distance with 2 decimal places
             });
           }
 
           batteries.forEach(battery => {
             if (station.minPowerRange >= battery.minPowerRange && station.maxPowerRange <= battery.maxPowerRange) {
               relatedExperiences = experiences.filter(exp =>
-                exp.battery && exp.battery.id === battery.id && exp.chargingStation && exp.chargingStation.id === station.id
+                exp.battery?.id === battery.id && exp.chargingStation?.id === station.id
               );
 
               linkColor = getLinkColor(relatedExperiences);
+
+              // Calculate the distance
+              const dist = haversineDistance(
+                Number(battery.latitude),
+                Number(battery.longitude),
+                Number(station.latitude),
+                Number(station.longitude)
+              );
 
               links.push({
                 source: `station_${station.id}`,
                 target: `battery_${battery.id}`,
                 color: linkColor,
+                distance: dist.toFixed(2) // Store distance with 2 decimal places
               });
 
               solarPanels.forEach(solarPanel => {
                 if (battery.minVoltage >= solarPanel.minVoltage && battery.maxVoltage <= solarPanel.maxVoltage) {
                   relatedExperiences = experiences.filter(exp =>
-                    exp.solarPanel && exp.solarPanel.id === solarPanel.id && exp.battery && exp.battery.id === battery.id
+                    exp.solarPanel?.id === solarPanel.id && exp.battery?.id === battery.id
                   );
 
                   linkColor = getLinkColor(relatedExperiences);
+
+                  // Calculate the distance
+                  const dist = haversineDistance(
+                    Number(solarPanel.latitude),
+                    Number(solarPanel.longitude),
+                    Number(battery.latitude),
+                    Number(battery.longitude)
+                  );
 
                   links.push({
                     source: `battery_${battery.id}`,
                     target: `solarPanel_${solarPanel.id}`,
                     color: linkColor,
+                    distance: dist.toFixed(2) // Store distance with 2 decimal places
                   });
                 }
               });
@@ -306,6 +346,8 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
       }
     });
 
+    console.log(filteredLinks);
+
     const simulation = d3.forceSimulation(nodes)
       .force('link', d3.forceLink(filteredLinks).id(d => d.id).distance(100))
       .force('charge', d3.forceManyBody().strength(-300))
@@ -320,6 +362,17 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
       .style('stroke', d => d.color)
       .style('stroke-opacity', 0.6)
       .style('stroke-width', d => d.color === 'green' || d.color === 'red' ? 4 : 2);
+
+    const distanceLabel = svg.selectAll('.distance-label')
+      .data(filteredLinks)
+      .enter()
+      .append('text')
+      .attr('class', 'distance-label')
+      .attr('text-anchor', 'middle')
+      .style('font-size', '8px')
+      .style('fill', '#000')
+      .style('pointer-events', 'none')  // To avoid interfering with drag interactions
+      .text(d => `${d.distance} km`);  // Display the distance in kilometers    
 
     link.on('click', (event, d) => {
       onLinkClick(d);
@@ -350,9 +403,10 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
       .attr('class', 'label')
       .attr('text-anchor', 'middle')
       .attr('dy', 25)
-      .style('font-size', '10px')
+      .style('font-size', '12px')
       .text(d => d.label);
 
+    // Update the positions of the labels during each tick of the simulation
     simulation.on('tick', () => {
       link
         .attr('x1', d => d.source.x)
@@ -367,6 +421,12 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
       label
         .attr('x', d => d.x)
         .attr('y', d => d.y);
+
+      // Update the positions of the distance labels
+      distanceLabel
+        .attr('x', d => (d.source.x + d.target.x) / 2)  // Midpoint of the link
+        .attr('y', d => (d.source.y + d.target.y) / 2)  // Midpoint of the link
+        .attr('dy', -10);  // Adjust vertical position of the label
     });
 
     function dragstarted(event, d) {
@@ -391,7 +451,11 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
     };
   }, [stations, vehicles, experiences, zoomLevel, selectedFeedback, onNodeClick, onLinkClick, dimensions]);
 
-  return <svg ref={svgRef}></svg>;
+  return (
+    <>
+      <svg ref={svgRef}></svg>
+    </>
+  );
 };
 
 export default ForceGraph;
