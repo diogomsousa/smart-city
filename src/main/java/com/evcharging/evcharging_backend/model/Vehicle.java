@@ -19,7 +19,6 @@ public class Vehicle {
     private String thermalSystem;
     private String connectorType;
     private String chargingBehavior;
-//    private boolean plugChargeSupported;
-//    private String chargeTime;
-
+    private Double longitude;
+    private Double latitude;
 }

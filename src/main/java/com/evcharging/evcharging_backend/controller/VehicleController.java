@@ -27,7 +27,7 @@ public class VehicleController {
         return vehicleRepository.findAll();
     }
 
-    @DeleteMapping("/vehicle/id")
+    @DeleteMapping("/vehicle/{id}")
     public ResponseEntity<Void> deleteVehicle(@PathVariable Long id){
         if(vehicleRepository.existsById(id)){
             vehicleRepository.deleteById(id);
