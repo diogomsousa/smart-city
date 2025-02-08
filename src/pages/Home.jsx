@@ -83,6 +83,7 @@ const Home = () => {
 
 
     const handleNodeClick = (nodeData) => {
+        setSelectedNode(nodeData);
         setIsRequestModalOpen(true);
     }
 
@@ -98,7 +99,7 @@ const Home = () => {
         // console.log("Related Experiences:", relatedExperiences);
 
 
-        // setSelectedLink({ target, source, experiences: relatedExperiences });
+        // setSelectedLink({ target, source, experiences: relatedExperi+++ences });
         setShowSidebar(true);
     };
 
@@ -245,7 +246,8 @@ const Home = () => {
                 batteries={batteries}
                 latestRequest={getLatestRequest}
                 onSubmit={handleSubmit}
-                onPostSuccess={handleRefresh} />
+                onPostSuccess={handleRefresh}
+                selectedNode={selectedNode} />
 
             <ExperienceModal
                 isOpen={isExperienceModalOpen}

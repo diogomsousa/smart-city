@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './RequestModal.css'; // Your CSS for styling
 import { postRequest } from "../../services/api";
 
-const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batteries, onPostSuccess }) => {
+const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batteries, onPostSuccess, selectedNode }) => {
     if (!isOpen) return null;
 
     const [filter, setFilter] = useState('vehicle'); // Initialize with default filter
@@ -13,6 +13,24 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
         battery: null,
         distance: 50,
     });
+
+    useEffect(() => {
+        if (selectedNode) {
+            setRequest(prevRequest => ({
+                ...prevRequest,
+                entityType: selectedNode.type,
+                vehicle: selectedNode.type === "vehicle" ? selectedNode.id : null,
+                battery: selectedNode.type === "battery" ? selectedNode.id : null,
+            }));
+            setFilter(selectedNode.type);
+        }
+    }, [selectedNode]);
+
+    useEffect(() => {
+        console.log("Selected Node:", selectedNode);
+        console.log("Updated Request:", request);
+    }, [request]);
+
 
     const handleFilterChange = (e) => {
         const newFilter = e.target.value;
@@ -107,16 +125,22 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
                                 <label htmlFor="vehicle" className="block text-gray-700 text-sm font-bold mb-2">
                                     Vehicle
                                 </label>
-                                <select id="vehicle" name="vehicle" className="shadow border border-gray-300 rounded w-full py-2 px-3 text-gray-700"
+                                <select
+                                    id="vehicle"
+                                    name="vehicle"
+                                    className="shadow border border-gray-300 rounded w-full py-2 px-3 text-gray-700"
                                     value={request.vehicle || ""}
-                                    onChange={handleChange}>
-                                    <option value="">Select a vehicle</option>
-                                    {vehicles.map((v) => (
-                                        <option key={v.id} value={v.id}>
-                                            {v.brand} {v.model}
-                                        </option>
-                                    ))}
+                                    onChange={handleChange}
+                                >
+                                    {!request.vehicle && <option value="">Select a vehicle</option>}
+                                    {vehicles.length > 0 &&
+                                        vehicles.map((v) => (
+                                            <option key={v.id} value={v.id}>
+                                                {v.brand} {v.model}
+                                            </option>
+                                        ))}
                                 </select>
+
                             </div>
                         </div>
                     )}
@@ -132,15 +156,16 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
                                     id="battery"
                                     name="battery"
                                     className="shadow border border-gray-300 rounded w-full py-2 px-3 text-gray-700"
-                                    value={request.battery || ""}
-                                    onChange={handleChange}>
-                                    <option value="">Select a battery</option>
+                                    value={request.battery ? request.battery : ""}
+                                    onChange={handleChange} >
+                                    {!request.battery && <option value="">Select a battery</option>}
                                     {batteries.map((b) => (
                                         <option key={b.id} value={b.id}>
                                             {b.modelNumber}
                                         </option>
                                     ))}
                                 </select>
+
                             </div>
                         </div>
                     )}

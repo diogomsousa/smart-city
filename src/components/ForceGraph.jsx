@@ -100,14 +100,13 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
 
     if (targetVehicle) {
       filteredStations = stations.filter(station => {
-
         const dist = haversineDistance(
           Number(targetVehicle.latitude),
           Number(targetVehicle.longitude),
           Number(station.latitude),
           Number(station.longitude)
         );
-        return dist <= latestRequest.distance;
+        return (dist <= latestRequest.distance && station.connectorType.toLowerCase() === targetVehicle.connectorType.toLowerCase());
       });
 
       filteredVehicles = vehicles.filter(vehicle => vehicle.id == Number(targetVehicle.id));
@@ -140,8 +139,10 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
           Number(solarPanel.latitude),
           Number(solarPanel.longitude)
         );
-        return dist <= latestRequest.distance;
+        return (dist <= latestRequest.distance && targetBattery.minVoltage >= solarPanel.minVoltage && targetBattery.maxVoltage <= solarPanel.maxVoltage);
       });
+
+      console.log(targetBattery);
 
       // nodes for batteries and solarPanels
       nodes = [
@@ -153,13 +154,13 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
           label: `${solarPanel.modelNumber}`,
           originalRadius: 10,
         })),
-        ...batteries.map(battery => ({
-          ...battery,
-          id: `battery_${battery.id}`,
+        {
+          ...targetBattery,
+          id: `battery_${targetBattery.id}`,
           type: 'battery',
           color: 'green',
-          label: `${battery.modelNumber}`
-        }))
+          label: `${targetBattery.modelNumber}`
+        }
       ];
     } else {
       nodes = [
@@ -345,8 +346,6 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
         return true;
       }
     });
-
-    console.log(filteredLinks);
 
     const simulation = d3.forceSimulation(nodes)
       .force('link', d3.forceLink(filteredLinks).id(d => d.id).distance(100))

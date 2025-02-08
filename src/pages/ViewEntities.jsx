@@ -250,6 +250,7 @@ export default function ViewEntities() {
                         <thead>
                             <tr>
                                 <th className="px-4 py-2">#</th>
+                                <th className="px-4 py-2">Id</th>
                                 <th className="px-4 py-2">Model Number</th>
                                 <th className="px-4 py-2">Storage Capacity</th>
                                 <th className="px-4 py-2">State Of Charge</th>
@@ -266,6 +267,7 @@ export default function ViewEntities() {
                                 batteries.map((battery, index) => (
                                     <tr key={battery.id}>
                                         <td className="border px-4 py-2">{index + 1}</td>
+                                        <td className="border px-4 py-2">{battery.id}</td>
                                         <td className="border px-4 py-2">{battery.modelNumber}</td>
                                         <td className="border px-4 py-2">{battery.storageCapacity}</td>
                                         <td className="border px-4 py-2">{battery.stateOfCharge}</td>
