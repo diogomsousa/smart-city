@@ -6,89 +6,64 @@ const LinkSidebar = ({ selectedLink, handleBackClick, vehicles, chargingStations
         if (selectedLink && selectedLink.source && selectedLink.target) {
             const { source, target } = selectedLink;
 
-            if (!source || !target) {
-                return <div className="no-link-selected">Invalid link data</div>;
-            }
-
-            let sourceId = source.id || "";
-            let targetId = target.id || "";
-
-            if (!sourceId || !targetId) {
-                return <div className="no-link-selected">Invalid link data</div>;
-            }
-
-            let resultSource = sourceId.replace(/\D/g, '');
-            let resultTarget = targetId.replace(/\D/g, '');
-
-            let typeSource = sourceId.split('_')[0];
-            let typeTarget = targetId.split('_')[0];
-
-
-            let numSource = parseInt(resultSource, 10);
-            let numTarget = parseInt(resultTarget, 10);
-
-            numSource = Number(numSource);
-            numTarget = Number(numTarget);
-
-            // Find the actual target and source objects based on type
+            const sourceId = Number(source.id.split("_")[1]);
+            const targetId = Number(target.id.split("_")[1]);
 
             let sourceInfo = {};
             let targetInfo = {};
 
-            if (typeSource === 'vehicle') {
-                sourceInfo = vehicles.find(vehicle => vehicle.id === numSource) || {};
-            } else if (typeSource === 'chargingStation') {
-                sourceInfo = chargingStations.find(station => station.id === numSource) || {};
-            } else if (typeSource === 'battery') {
-                sourceInfo = batteries.find(battery => battery.id === numSource) || {};
-            } else if (typeSource === 'solarPanel') {
-                sourceInfo = solarPanels.find(panel => panel.id === numSource) || {};
+            console.log(source.type);
+
+            if (source.type === 'vehicle') {
+                sourceInfo = vehicles.find(vehicle => vehicle.id === sourceId);
+            } else if (source.type === 'station') {
+                sourceInfo = chargingStations.find(station => station.id === sourceId);
+            } else if (source.type === 'battery') {
+                sourceInfo = batteries.find(battery => battery.id === sourceId);
+            } else if (source.type === 'solarPanel') {
+                sourceInfo = solarPanels.find(panel => panel.id === sourceId);
             }
 
-            if (typeTarget === 'vehicle') {
-                targetInfo = vehicles.find(vehicle => vehicle.id === numTarget) || {};
-            } else if (typeTarget === 'chargingStation') {
-                targetInfo = chargingStations.find(station => station.id === numTarget) || {};
-            } else if (typeTarget === 'battery') {
-                targetInfo = batteries.find(battery => battery.id === numTarget) || {};
-            } else if (typeTarget === 'solarPanel') {
-                targetInfo = solarPanels.find(panel => panel.id === numTarget) || {};
+            if (target.type === 'vehicle') {
+                targetInfo = vehicles.find(vehicle => vehicle.id === targetId);
+            } else if (target.type === 'station') {
+                targetInfo = chargingStations.find(station => station.id === targetId);
+            } else if (target.type === 'battery') {
+                targetInfo = batteries.find(battery => battery.id === targetId);
+            } else if (target.type === 'solarPanel') {
+                targetInfo = solarPanels.find(panel => panel.id === targetId);
             }
-
-            console.log(sourceInfo);
-            console.log(targetInfo);
 
             let relatedExperiences = [];
 
-            if (typeSource === 'vehicle') {
-                relatedExperiences = experiences.filter(exp => exp.vehicle?.id === numSource && exp.chargingStation?.id === numTarget);
-            } else if (typeSource === 'chargingStation') {
-                relatedExperiences = experiences.filter(exp => exp.chargingStation?.id === numSource && exp.battery?.id === numTarget);
+            if (source.type === 'vehicle') {
+                relatedExperiences = experiences.filter(exp => exp.vehicle?.id === sourceId && exp.chargingStation?.id === targetId);
+            } else if (source.type === 'station') {
+                relatedExperiences = experiences.filter(exp => exp.chargingStation?.id === sourceId && exp.battery?.id === targetId);
             } else {
-                relatedExperiences = experiences.filter(exp => exp.battery?.id === numSource && exp.solarPanel?.id === numTarget);
+                relatedExperiences = experiences.filter(exp => exp.battery?.id === sourceId && exp.solarPanel?.id === targetId);
             }
-
-            console.log(relatedExperiences);
 
             return (
                 <div className="sidebar-content">
+                    <br />
                     <h2 className="text-lg font-bold text-gray-800 dark:text-white">Link Information</h2>
                     <br />
                     <h3 className="font-semibold text-gray-800 dark:text-white">
-                        Source: {typeSource === 'vehicle'
-                            ? sourceInfo.model || 'Unknown'
-                            : typeSource === 'chargingStation'
+                        Source: {source.type === 'vehicle'
+                            ? sourceInfo.brand + sourceInfo.model || 'Unknown'
+                            : source.type === 'station'
                                 ? sourceInfo.locationType || 'Unknown'
-                                : typeSource === 'solarPanel' || typeSource === 'battery'
+                                : source.type === 'solarPanel' || source.type === 'battery'
                                     ? sourceInfo.modelNumber || 'Unknown'
                                     : 'Unknown'}
                     </h3>
                     <h3 className="font-semibold text-gray-800 dark:text-white">
-                        Target: {typeSource === 'vehicle'
-                            ? targetInfo.model || 'Unknown'
-                            : typeSource === 'chargingStation'
+                        Target: {target.type === 'vehicle'
+                            ? targetInfo.brand + targetInfo.model || 'Unknown'
+                            : target.type === 'station'
                                 ? targetInfo.locationType || 'Unknown'
-                                : typeSource === 'solarPanel' || typeSource === 'battery'
+                                : target.type === 'solarPanel' || target.type === 'battery'
                                     ? targetInfo.modelNumber || 'Unknown'
                                     : 'Unknown'}
                     </h3>

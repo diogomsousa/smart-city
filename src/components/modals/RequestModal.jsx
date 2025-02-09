@@ -16,20 +16,19 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
 
     useEffect(() => {
         if (selectedNode) {
-            setRequest(prevRequest => ({
-                ...prevRequest,
-                entityType: selectedNode.type,
-                vehicle: selectedNode.type === "vehicle" ? selectedNode.id : null,
-                battery: selectedNode.type === "battery" ? selectedNode.id : null,
-            }));
+            const nodeTypeId = Number(selectedNode.id.split("_")[1]);
+            setRequest(prevRequest => {
+                const updatedRequest = {
+                    ...prevRequest,
+                    entityType: selectedNode.type,
+                    vehicle: selectedNode.type === "vehicle" ? { id: nodeTypeId } : null,
+                    battery: selectedNode.type === "battery" ? { id: nodeTypeId } : null,
+                };
+                return updatedRequest;
+            });
             setFilter(selectedNode.type);
         }
     }, [selectedNode]);
-
-    useEffect(() => {
-        console.log("Selected Node:", selectedNode);
-        console.log("Updated Request:", request);
-    }, [request]);
 
 
     const handleFilterChange = (e) => {
@@ -129,9 +128,8 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
                                     id="vehicle"
                                     name="vehicle"
                                     className="shadow border border-gray-300 rounded w-full py-2 px-3 text-gray-700"
-                                    value={request.vehicle || ""}
-                                    onChange={handleChange}
-                                >
+                                    value={request.vehicle?.id || ""}
+                                    onChange={handleChange}>
                                     {!request.vehicle && <option value="">Select a vehicle</option>}
                                     {vehicles.length > 0 &&
                                         vehicles.map((v) => (
@@ -156,7 +154,7 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
                                     id="battery"
                                     name="battery"
                                     className="shadow border border-gray-300 rounded w-full py-2 px-3 text-gray-700"
-                                    value={request.battery ? request.battery : ""}
+                                    value={request.battery?.id || ""}
                                     onChange={handleChange} >
                                     {!request.battery && <option value="">Select a battery</option>}
                                     {batteries.map((b) => (

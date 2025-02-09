@@ -118,16 +118,23 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
           id: `station_${station.id}`,
           type: 'station',
           color: 'red',
-          label: `${station.locationType} (${station.zipCode})`,
+          label: `${station.locationType}`,
           originalRadius: 10,
         })),
-        ...filteredVehicles.map(vehicle => ({
-          ...vehicle,
-          id: `vehicle_${vehicle.id}`,
+        {
+          ...targetVehicle,
+          id: `vehicle_${targetVehicle.id}`,
           type: 'vehicle',
           color: 'blue',
-          label: `${vehicle.brand} ${vehicle.model}`
-        }))
+          label: `${targetVehicle.brand} ${targetVehicle.model}`
+        }
+        // ...filteredVehicles.map(vehicle => ({
+        //   ...vehicle,
+        //   id: `vehicle_${vehicle.id}`,
+        //   type: 'vehicle',
+        //   color: 'blue',
+        //   label: `${vehicle.brand} ${vehicle.model}`
+        // }))
       ];
 
     } else if (targetBattery) {
@@ -141,8 +148,6 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
         );
         return (dist <= latestRequest.distance && targetBattery.minVoltage >= solarPanel.minVoltage && targetBattery.maxVoltage <= solarPanel.maxVoltage);
       });
-
-      console.log(targetBattery);
 
       // nodes for batteries and solarPanels
       nodes = [
@@ -169,7 +174,7 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
           id: `station_${station.id}`,
           type: 'station',
           color: 'red',
-          label: `${station.locationType} (${station.zipCode})`,
+          label: `${station.locationType}`,
           originalRadius: 10,
         })),
         ...vehicles.map(vehicle => ({
@@ -221,7 +226,7 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
             );
 
             links.push({
-              source: `vehicle_${vehicle.id}`,
+              source: `vehicle_${targetVehicle.id}`,
               target: `station_${station.id}`,
               color: linkColor,
               distance: dist.toFixed(2)
@@ -248,7 +253,7 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
             );
 
             links.push({
-              source: `battery_${battery.id}`,
+              source: `battery_${targetBattery.id}`,
               target: `solarPanel_${solarPanel.id}`,
               color: linkColor,
               distance: dist.toFixed(2)

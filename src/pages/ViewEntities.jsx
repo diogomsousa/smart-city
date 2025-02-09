@@ -67,39 +67,112 @@ export default function ViewEntities() {
 
     const handleDelete = async (id, type) => {
         try {
-            switch (type) {
-                case 'station':
-                    await deleteStation(id);
-                    setStations(stations.filter(station => station.id !== id));
-                    break;
-                case 'vehicle':
-                    await deleteVehicle(id);
-                    setVehicles(vehicles.filter(vehicle => vehicle.id !== id));
-                    break;
-                case 'battery':
-                    await deleteBattery(id);
-                    setBatteries(batteries.filter(battery => battery.id !== id));
-                    break;
-                case 'solarPanel':
-                    await deleteSolarPanel(id);
-                    setSolarPanels(solarPanels.filter(solarPanel => solarPanel.id !== id));
-                    break;
-                case 'experience':
-                    await deleteExperience(id);
-                    setExperiences(experiences.filter(experience => experience.id !== id));
-                    break;
-                case 'request':
-                    await deleteRequest(id);
-                    setRequests(requests.filter(request => request.id !== id));
-                    break;
-                default:
-                    console.error(`Unknown type: ${type}`);
-                    break;
+            // Define a mapping for experience checks
+            const experienceMap = {
+                vehicle: exp => exp.vehicle?.id === id,
+                station: exp => exp.chargingStation?.id === id,
+                battery: exp => exp.battery?.id === id,
+                solarPanel: exp => exp.solarPanel?.id === id,
+            };
+
+            // Check if the item is associated with an experience
+            if (experienceMap[type] && experiences.some(experienceMap[type])) {
+                alert(`This ${type} is associated with an experience. Please delete the experience first.`);
+                return;
+            }
+
+            // Define a mapping for delete functions and state updates
+            const deleteActions = {
+                station: { deleteFunc: deleteStation, setFunc: setStations, state: stations },
+                vehicle: { deleteFunc: deleteVehicle, setFunc: setVehicles, state: vehicles },
+                battery: { deleteFunc: deleteBattery, setFunc: setBatteries, state: batteries },
+                solarPanel: { deleteFunc: deleteSolarPanel, setFunc: setSolarPanels, state: solarPanels },
+                experience: { deleteFunc: deleteExperience, setFunc: setExperiences, state: experiences },
+                request: { deleteFunc: deleteRequest, setFunc: setRequests, state: requests },
+            };
+
+            // Perform deletion if type is valid
+            if (deleteActions[type]) {
+                await deleteActions[type].deleteFunc(id);
+                deleteActions[type].setFunc(deleteActions[type].state.filter(item => item.id !== id));
+            } else {
+                console.error(`Unknown type: ${type}`);
             }
         } catch (error) {
             console.error(`Error deleting ${type} with ID ${id}:`, error);
         }
     };
+
+
+    // const handleDelete = async (id, type) => {
+    //     try {
+    //         // Check if there is an associated experience before deletion
+    //         if (type === 'vehicle') {
+    //             const hasExperience = experiences.some(exp => exp.vehicle.id === id);
+    //             if (hasExperience) {
+    //                 alert("This vehicle is associated with an experience. Please delete the experience first before deleting the vehicle.");
+    //                 return;
+    //             }
+    //         }
+
+    //         if (type === 'station') {
+    //             const hasExperience = experiences.some(exp => exp.chargingStation.id === id);
+    //             if (hasExperience) {
+    //                 alert("This charging station is associated with an experience. Please delete the experience first before deleting the station.");
+    //                 return;
+    //             }
+    //         }
+
+    //         if (type === 'battery') {
+    //             const hasExperience = experiences.some(exp => exp.battery.id === id);
+    //             if (hasExperience) {
+    //                 alert("This battery is associated with an experience. Please delete the experience first before deleting the battery.");
+    //                 return;
+    //             }
+    //         }
+
+    //         if (type === 'solarPanel') {
+    //             const hasExperience = experiences.some(exp => exp.solarPanel.id === id);
+    //             if (hasExperience) {
+    //                 alert("This solar Panel is associated with an experience. Please delete the experience first before deleting the solar Panel.");
+    //                 return;
+    //             }
+    //         }
+
+
+    //         switch (type) {
+    //             case 'station':
+    //                 await deleteStation(id);
+    //                 setStations(stations.filter(station => station.id !== id));
+    //                 break;
+    //             case 'vehicle':
+    //                 await deleteVehicle(id);
+    //                 setVehicles(vehicles.filter(vehicle => vehicle.id !== id));
+    //                 break;
+    //             case 'battery':
+    //                 await deleteBattery(id);
+    //                 setBatteries(batteries.filter(battery => battery.id !== id));
+    //                 break;
+    //             case 'solarPanel':
+    //                 await deleteSolarPanel(id);
+    //                 setSolarPanels(solarPanels.filter(solarPanel => solarPanel.id !== id));
+    //                 break;
+    //             case 'experience':
+    //                 await deleteExperience(id);
+    //                 setExperiences(experiences.filter(experience => experience.id !== id));
+    //                 break;
+    //             case 'request':
+    //                 await deleteRequest(id);
+    //                 setRequests(requests.filter(request => request.id !== id));
+    //                 break;
+    //             default:
+    //                 console.error(`Unknown type: ${type}`);
+    //                 break;
+    //         }
+    //     } catch (error) {
+    //         console.error(`Error deleting ${type} with ID ${id}:`, error);
+    //     }
+    // };
 
     return (
         <div>
@@ -352,6 +425,8 @@ export default function ViewEntities() {
                                 <th className="px-4 py-2">#</th>
                                 <th className="px-4 py-2">Vehicle</th>
                                 <th className="px-4 py-2">Charging Station</th>
+                                <th className="px-4 py-2">Battery</th>
+                                <th className="px-4 py-2">Solar Panel</th>
                                 <th className="px-4 py-2">Feedback</th>
                                 <th className="px-4 py-2">X</th>
                             </tr>
@@ -361,8 +436,19 @@ export default function ViewEntities() {
                                 experiences.map((experience, index) => (
                                     <tr key={experience.id}>
                                         <td className="border px-4 py-2">{index + 1}</td>
-                                        <td className="border px-4 py-2">{experience.vehicle}</td>
-                                        <td className="border px-4 py-2">{experience.chargingStation}</td>
+                                        <td className="border px-4 py-2">{experience.id}</td>
+                                        <td className="border px-4 py-2">
+                                            {experience.vehicle ? experience.vehicle.brand + experience.vehicle.model : 'N/A'}
+                                        </td>
+                                        <td className="border px-4 py-2">
+                                            {experience.chargingStation ? experience.chargingStation.locationType : 'N/A'}
+                                        </td>
+                                        <td className="border px-4 py-2">
+                                            {experience.battery ? experience.battery.modelNumber : 'N/A'}
+                                        </td>
+                                        <td className="border px-4 py-2">
+                                            {experience.solarPanel ? experience.solarPanel.modelNumber : 'N/A'}
+                                        </td>
                                         <td className="border px-4 py-2">
                                             {experience.feedback ? "Positive" : "Negative"}
                                         </td>
@@ -380,6 +466,35 @@ export default function ViewEntities() {
                                     <td colSpan="9" className="border px-4 py-2 text-center">No experiences available</td>
                                 </tr>
                             )}
+
+                            {/* <tbody>
+                            {requests.length > 0 ? (
+                                requests.map((request, index) => (
+                                    <tr key={request.id}>
+                                        <td className="border px-4 py-2">{index + 1}</td>
+                                        <td className="border px-4 py-2">{request.requestType}</td>
+                                        <td className="border px-4 py-2">{request.distance}</td>
+                                        <td className="border px-4 py-2">
+                                            {request.battery ? request.battery.modelNumber : 'N/A'}
+                                        </td>
+                                        <td className="border px-4 py-2">
+                                            {request.vehicle ? request.vehicle.brand : 'N/A'}
+                                        </td>
+                                        <td className="border px-4 py-2">
+                                            <button
+                                                className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button"
+                                                onClick={() => handleDelete(request.id, 'request')}>
+                                                Delete
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))
+                            ) : (
+                                <tr>
+                                    <td colSpan="9" className="border px-4 py-2 text-center">No requests available</td>
+                                </tr>
+                            )}
+                        </tbody> */}
                         </tbody>
                     </table>
                 </div>

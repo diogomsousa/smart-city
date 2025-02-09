@@ -59,6 +59,10 @@ const Home = () => {
                 const requestData = await fetchRequests();
                 setRequests(requestData);
 
+                console.log("Data fetching complete.");
+
+                console.log(experiences);
+
             } catch (error) {
                 console.error("Error fetching data:", error);
             }
@@ -83,8 +87,12 @@ const Home = () => {
 
 
     const handleNodeClick = (nodeData) => {
-        setSelectedNode(nodeData);
-        setIsRequestModalOpen(true);
+
+        if (nodeData.type === "battery" || nodeData.type === "vehicle") {
+            setSelectedNode(nodeData);
+            setIsRequestModalOpen(true);
+        }
+
     }
 
 
@@ -93,21 +101,7 @@ const Home = () => {
         const source = linkData.source;
         const target = linkData.target;
         setSelectedLink({ source, target });
-
-
-
-        // console.log("Related Experiences:", relatedExperiences);
-
-
-        // setSelectedLink({ target, source, experiences: relatedExperi+++ences });
         setShowSidebar(true);
-    };
-
-    const handleSubmit = async (newRequest) => {
-        //setRequests((prevRequests) => [...prevRequests, newRequest]);
-        await postRequest(newRequest);
-        setLatestRequest(newRequest);
-        setIsRequestModalOpen(false);
     };
 
     const handleRefresh = () => {
@@ -179,14 +173,6 @@ const Home = () => {
                             <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l" onClick={() => setIsRequestModalOpen(true)}>
                                 Request
                             </button>
-
-                            {/* {selectedNode && (
-                                <div>
-                                    <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l" onClick={handleBackClick}>
-                                        Back
-                                    </button>
-                                </div>
-                            )} */}
                         </div>
                     </div>
                 </div>
@@ -245,7 +231,6 @@ const Home = () => {
                 vehicles={vehicles}
                 batteries={batteries}
                 latestRequest={getLatestRequest}
-                onSubmit={handleSubmit}
                 onPostSuccess={handleRefresh}
                 selectedNode={selectedNode} />
 
