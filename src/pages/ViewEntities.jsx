@@ -103,76 +103,9 @@ export default function ViewEntities() {
         }
     };
 
-
-    // const handleDelete = async (id, type) => {
-    //     try {
-    //         // Check if there is an associated experience before deletion
-    //         if (type === 'vehicle') {
-    //             const hasExperience = experiences.some(exp => exp.vehicle.id === id);
-    //             if (hasExperience) {
-    //                 alert("This vehicle is associated with an experience. Please delete the experience first before deleting the vehicle.");
-    //                 return;
-    //             }
-    //         }
-
-    //         if (type === 'station') {
-    //             const hasExperience = experiences.some(exp => exp.chargingStation.id === id);
-    //             if (hasExperience) {
-    //                 alert("This charging station is associated with an experience. Please delete the experience first before deleting the station.");
-    //                 return;
-    //             }
-    //         }
-
-    //         if (type === 'battery') {
-    //             const hasExperience = experiences.some(exp => exp.battery.id === id);
-    //             if (hasExperience) {
-    //                 alert("This battery is associated with an experience. Please delete the experience first before deleting the battery.");
-    //                 return;
-    //             }
-    //         }
-
-    //         if (type === 'solarPanel') {
-    //             const hasExperience = experiences.some(exp => exp.solarPanel.id === id);
-    //             if (hasExperience) {
-    //                 alert("This solar Panel is associated with an experience. Please delete the experience first before deleting the solar Panel.");
-    //                 return;
-    //             }
-    //         }
-
-
-    //         switch (type) {
-    //             case 'station':
-    //                 await deleteStation(id);
-    //                 setStations(stations.filter(station => station.id !== id));
-    //                 break;
-    //             case 'vehicle':
-    //                 await deleteVehicle(id);
-    //                 setVehicles(vehicles.filter(vehicle => vehicle.id !== id));
-    //                 break;
-    //             case 'battery':
-    //                 await deleteBattery(id);
-    //                 setBatteries(batteries.filter(battery => battery.id !== id));
-    //                 break;
-    //             case 'solarPanel':
-    //                 await deleteSolarPanel(id);
-    //                 setSolarPanels(solarPanels.filter(solarPanel => solarPanel.id !== id));
-    //                 break;
-    //             case 'experience':
-    //                 await deleteExperience(id);
-    //                 setExperiences(experiences.filter(experience => experience.id !== id));
-    //                 break;
-    //             case 'request':
-    //                 await deleteRequest(id);
-    //                 setRequests(requests.filter(request => request.id !== id));
-    //                 break;
-    //             default:
-    //                 console.error(`Unknown type: ${type}`);
-    //                 break;
-    //         }
-    //     } catch (error) {
-    //         console.error(`Error deleting ${type} with ID ${id}:`, error);
-    //     }
-    // };
+    const handleUpdate = async (id, type) => {
+        navigate('/modify-entity', { state: { flagFormType: 'update', id, type } });
+    }
 
     return (
         <div>
@@ -252,6 +185,13 @@ export default function ViewEntities() {
                                         <td className="border px-4 py-2">
                                             <button
                                                 className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button"
+                                                onClick={() => handleUpdate(station.id, 'chargingStation')}>
+                                                Update
+                                            </button>
+                                        </td>
+                                        <td className="border px-4 py-2">
+                                            <button
+                                                className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button"
                                                 onClick={() => handleDelete(station.id, 'station')}>
                                                 Delete
                                             </button>
@@ -283,6 +223,7 @@ export default function ViewEntities() {
                                 <th className="px-4 py-2">Connector Type</th>
                                 <th className="px-4 py-2">Charging Behavior</th>
                                 <th className="px-4 py-2">X</th>
+                                <th className="px-4 py-2">X</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -298,6 +239,13 @@ export default function ViewEntities() {
                                         <td className="border px-4 py-2">{vehicle.thermalSystem}</td>
                                         <td className="border px-4 py-2">{vehicle.connectorType}</td>
                                         <td className="border px-4 py-2">{vehicle.chargingBehavior}</td>
+                                        <td className="border px-4 py-2">
+                                            <button
+                                                className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button"
+                                                onClick={() => handleUpdate(vehicle.id, 'vehicle')}>
+                                                Update
+                                            </button>
+                                        </td>
                                         <td className="border px-4 py-2">
                                             <button
                                                 className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button"
@@ -333,6 +281,7 @@ export default function ViewEntities() {
                                 <th className="px-4 py-2">Max Power Range</th>
                                 <th className="px-4 py-2">Status</th>
                                 <th className="px-4 py-2">X</th>
+                                <th className="px-4 py-2">X</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -350,6 +299,13 @@ export default function ViewEntities() {
                                         <td className="border px-4 py-2">{battery.maxPowerRange}</td>
                                         <td className="border px-4 py-2">
                                             {battery.status ? "Active" : "Inactive"}
+                                        </td>
+                                        <td className="border px-4 py-2">
+                                            <button
+                                                className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button"
+                                                onClick={() => handleUpdate(battery.id, 'battery')}>
+                                                Update
+                                            </button>
                                         </td>
                                         <td className="border px-4 py-2">
                                             <button
@@ -383,6 +339,7 @@ export default function ViewEntities() {
                                 <th className="px-4 py-2">Conversion Efficiency</th>
                                 <th className="px-4 py-2">Status</th>
                                 <th className="px-4 py-2">X</th>
+                                <th className="px-4 py-2">X</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -397,6 +354,13 @@ export default function ViewEntities() {
                                         <td className="border px-4 py-2">{solarPanel.conversionEfficiency}</td>
                                         <td className="border px-4 py-2">
                                             {solarPanel.status ? "Active" : "Inactive"}
+                                        </td>
+                                        <td className="border px-4 py-2">
+                                            <button
+                                                className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button"
+                                                onClick={() => handleUpdate(solarPanel.id, 'solarPanel')}>
+                                                Update
+                                            </button>
                                         </td>
                                         <td className="border px-4 py-2">
                                             <button
@@ -466,35 +430,6 @@ export default function ViewEntities() {
                                     <td colSpan="9" className="border px-4 py-2 text-center">No experiences available</td>
                                 </tr>
                             )}
-
-                            {/* <tbody>
-                            {requests.length > 0 ? (
-                                requests.map((request, index) => (
-                                    <tr key={request.id}>
-                                        <td className="border px-4 py-2">{index + 1}</td>
-                                        <td className="border px-4 py-2">{request.requestType}</td>
-                                        <td className="border px-4 py-2">{request.distance}</td>
-                                        <td className="border px-4 py-2">
-                                            {request.battery ? request.battery.modelNumber : 'N/A'}
-                                        </td>
-                                        <td className="border px-4 py-2">
-                                            {request.vehicle ? request.vehicle.brand : 'N/A'}
-                                        </td>
-                                        <td className="border px-4 py-2">
-                                            <button
-                                                className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button"
-                                                onClick={() => handleDelete(request.id, 'request')}>
-                                                Delete
-                                            </button>
-                                        </td>
-                                    </tr>
-                                ))
-                            ) : (
-                                <tr>
-                                    <td colSpan="9" className="border px-4 py-2 text-center">No requests available</td>
-                                </tr>
-                            )}
-                        </tbody> */}
                         </tbody>
                     </table>
                 </div>

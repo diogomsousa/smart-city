@@ -35,6 +35,8 @@
     /* Subtle shadow for depth */
     box-sizing: border-box;
     /* Include padding and border in width */
+    margin-bottom: 8px;
+    /* Add margin to space out cards */
 }
 
 .request-card:hover {
@@ -44,7 +46,7 @@
 }
 
 .request-card p {
-    margin: 4px 0;
+    margin: 0px 0;
     font-size: 0.95rem;
     line-height: 1.4;
 }
@@ -74,7 +76,6 @@
 .filterLabel {
     vertical-align: middle;
 }
-
 
 /* Graph container */
 .graph-container {

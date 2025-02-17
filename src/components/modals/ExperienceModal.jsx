@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import './ExperienceModal.css';
 import { postExperience } from "../../services/api";
 
-export default function ExperienceModal({ isOpen, closeExperienceModal, vehicles, batteries, chargingStations, solarPanels, onPostSuccess }) {
+export default function ExperienceModal({ isOpen, closeExperienceModal, vehicles, batteries, chargingStations, solarPanels, latestExperience }) {
     if (!isOpen) return null;
 
     const [selectedVehicle, setSelectedVehicle] = useState(null);
@@ -52,8 +52,8 @@ export default function ExperienceModal({ isOpen, closeExperienceModal, vehicles
                 };
             }
 
+            latestExperience(experienceToPost);
             await postExperience(experienceToPost);
-            onPostSuccess();
             closeExperienceModal();
 
         } catch (error) {

@@ -1,6 +1,8 @@
 import axios from 'axios';
 
 const API_URL = 'http://localhost:8888';
+const SOLAR_API_URL = 'https://api.forecast.solar/estimate';
+
 
 // Charging Stations
 export const fetchChargingStations = async () => {
@@ -12,12 +14,30 @@ export const fetchChargingStations = async () => {
     }
 };
 
+export const fetchChargingStationsById = async (id) => {
+    try {
+        const response = await axios.get(`${API_URL}/charging_station/${id}`);
+        return response.data;
+    } catch (error) {
+        throw new Error(`Error fetching battery with id: ${id} with error: ${error.message}`);
+    }
+}
+
 export const postChargingStation = async (chargingStation) => {
     try {
         const response = await axios.post(`${API_URL}/charging_station`, chargingStation);
         return response.data;
     } catch (error) {
         throw new Error(`Error posting charging station: ${error.message}`);
+    }
+};
+
+export const putChargingStation = async (id, chargingStation) => {
+    try {
+        const response = await axios.put(`${API_URL}/charging_Station/${id}`, chargingStation);
+        return response.data;
+    } catch (error) {
+        throw new Error(`Error updating charging Station with id:${id}  with error message: ${error.message}`);
     }
 };
 
@@ -41,12 +61,30 @@ export const fetchVehicles = async () => {
     }
 };
 
+export const fetchVehicleById = async (id) => {
+    try {
+        const response = await axios.get(`${API_URL}/vehicle/${id}`);
+        return response.data;
+    } catch (error) {
+        throw new Error(`Error fetching vehicle with id: ${id} with error: ${error.message}`);
+    }
+}
+
 export const postVehicle = async (vehicle) => {
     try {
         const response = await axios.post(`${API_URL}/vehicle`, vehicle);
         return response.data;
     } catch (error) {
         throw new Error(`Error posting vehicle: ${error.message}`);
+    }
+};
+
+export const putVehicle = async (id, vehicle) => {
+    try {
+        const response = await axios.put(`${API_URL}/vehicle/${id}`, vehicle);
+        return response.data;
+    } catch (error) {
+        throw new Error(`Error updating vehicle with id:${id}  with error message: ${error.message}`);
     }
 };
 
@@ -70,12 +108,30 @@ export const fetchBatteries = async () => {
     }
 }
 
+export const fetchBatteryById = async (id) => {
+    try {
+        const response = await axios.get(`${API_URL}/battery/${id}`);
+        return response.data;
+    } catch (error) {
+        throw new Error(`Error fetching battery with id: ${id} with error: ${error.message}`);
+    }
+}
+
 export const postBattery = async (battery) => {
     try {
         const response = await axios.post(`${API_URL}/battery`, battery);
         return response.data;
     } catch (error) {
         throw new Error(`Error posting battery: ${error.message}`);
+    }
+};
+
+export const putBattery = async (id, battery) => {
+    try {
+        const response = await axios.put(`${API_URL}/battery/${id}`, battery);
+        return response.data;
+    } catch (error) {
+        throw new Error(`Error updating battery with id:${id}  with error message: ${error.message}`);
     }
 };
 
@@ -99,12 +155,40 @@ export const fetchSolarPanels = async () => {
     }
 }
 
+export const fetchSolarPanelById = async (id) => {
+    try {
+        const response = await axios.get(`${API_URL}/solarPanel/${id}`);
+        return response.data;
+    } catch (error) {
+        throw new Error(`Error fetching solar panel with id: ${id} with error: ${error.message}`);
+    }
+}
+
+export const fetchSolarPanelEnergyPred = async (lat, lon, dec, az, kwp) => {
+    try {
+        const response = await axios.get(`${SOLAR_API_URL}/${lat}/${lon}/${dec}/${az}/${kwp}`);
+        return response.data;
+    } catch (error) {
+        throw new Error(`Error fetching solar panel energy prediction with error: ${error.message}`);
+    }
+}
+
+
 export const postSolarPanel = async (solar_panel) => {
     try {
         const response = await axios.post(`${API_URL}/solarPanel`, solar_panel);
         return response.data;
     } catch (error) {
         throw new Error(`Error posting solar panel: ${error.message}`);
+    }
+};
+
+export const putSolarPanel = async (id, solarPanel) => {
+    try {
+        const response = await axios.put(`${API_URL}/solarPanel/${id}`, solarPanel);
+        return response.data;
+    } catch (error) {
+        throw new Error(`Error updating solar panel with id:${id} with error message: ${error.message}`);
     }
 };
 

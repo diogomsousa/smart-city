@@ -2,8 +2,8 @@ import React from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import Home from "./pages/Home";
 import "./App.css";
-import AddEntity from "./pages/AddEntity";
 import ViewEntities from "./pages/ViewEntities";
+import ModifyEntity from "./pages/ModifyEntity";
 
 function App() {
 
@@ -11,7 +11,7 @@ function App() {
     <Router>
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/add-entity" element={<AddEntity />} />
+        <Route path="/modify-entity" element={<ModifyEntity />} />
         <Route path="/view-entities" element={<ViewEntities />} />
       </Routes>
     </Router>

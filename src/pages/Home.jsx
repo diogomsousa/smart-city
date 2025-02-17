@@ -2,13 +2,13 @@ import React, { useState, useEffect } from "react";
 import "../App.css";
 import './Home.css';
 import { useNavigate, Route, Routes } from 'react-router-dom';
-import AddEntity from "./AddEntity";
 import ViewEntities from "./ViewEntities";
 import LinkSidebar from "../components/sidebars/LinkSidebar";
 import RequestModal from "../components/modals/RequestModal";
 import ExperienceModal from "../components/modals/ExperienceModal";
 import ForceGraph from "../components/ForceGraph";
-import { fetchVehicles, fetchChargingStations, fetchBatteries, fetchSolarPanels, fetchExperiences, fetchRequests, postRequest } from "../services/api";
+import { fetchVehicles, fetchChargingStations, fetchBatteries, fetchSolarPanels, fetchExperiences, fetchRequests, fetchSolarPanelEnergyPred } from "../services/api";
+import ModifyEntity from "./ModifyEntity";
 
 const Home = () => {
     const [selectedNode, setSelectedNode] = useState(null);  // Track selected node
@@ -22,6 +22,11 @@ const Home = () => {
 
     const [requests, setRequests] = useState([]);
     const [latestRequest, setLatestRequest] = useState(null);
+    const [selectedRequest, setSelectedRequest] = useState(null);
+    const [flagRequest, setFlagRequest] = useState(false);
+
+    const [experiences, setExperiences] = useState([]);
+    const [latestExperience, setLatestExperience] = useState([]);
 
     const [selectedVehicle, setSelectedVehicle] = useState('');
     const [selectedDistance, setSelectedDistance] = useState('');
@@ -30,7 +35,7 @@ const Home = () => {
     const [batteries, setBatteries] = useState([]);
     const [solarPanels, setSolarPanels] = useState([]);
     const [chargingStations, setChargingStations] = useState([]);
-    const [experiences, setExperiences] = useState([]);
+
     const [showSidebar, setShowSidebar] = useState(true); // Controls the visibility of the sidebar
 
     const [refresh, setRefresh] = useState(false);
@@ -39,7 +44,12 @@ const Home = () => {
 
     // Fetch data for vehicles and charging stations
     useEffect(() => {
+
         const fetchData = async () => {
+
+            const solarPanelPred = await fetchSolarPanelEnergyPred(41.442, -8.29561, 70, 80, 56);
+            console.log(solarPanelPred);
+
             try {
                 const vehicleData = await fetchVehicles(); // Fetch vehicles
                 setVehicles(vehicleData);
@@ -58,10 +68,6 @@ const Home = () => {
 
                 const requestData = await fetchRequests();
                 setRequests(requestData);
-
-                console.log("Data fetching complete.");
-
-                console.log(experiences);
 
             } catch (error) {
                 console.error("Error fetching data:", error);
@@ -110,7 +116,18 @@ const Home = () => {
 
     const getLatestRequest = (newRequest) => {
         setLatestRequest(newRequest);
+        setSelectedRequest(null);
     }
+
+    const getLatestExperience = (newExperience) => {
+        setLatestExperience(newExperience);
+        setFlagRequest(false);
+    }
+
+    const handleRequestCardClick = (req) => {
+        setSelectedRequest(req);
+        setFlagRequest(true);
+    };
 
     return (
         <div className="App">
@@ -160,7 +177,9 @@ const Home = () => {
 
                     <div className="filter-card">
                         <div className="button-sidebar-container">
-                            <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l button-sidebar" onClick={() => navigate('/add-entity')}>
+                            <button
+                                className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l button-sidebar"
+                                onClick={() => navigate('/modify-entity', { state: { flagFormType: 'create' } })}>
                                 Add Entity
                             </button>
                             <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l" onClick={() => navigate('/view-entities')}>
@@ -181,7 +200,8 @@ const Home = () => {
                     <h3 className="text-lg font-bold mb-4">Requests</h3>
                     <div className="requests-cards">
                         {requests.map((req, index) => (
-                            <div key={index} className="request-card bg-gray-200 p-4 mb-2 rounded">
+                            <div key={index} className="request-card bg-gray-200 p-4 mb-2 rounded"
+                                onClick={() => handleRequestCardClick(req)}>
                                 <p className="text-sm font-medium text-gray-800">Type: {req.entityType}</p>
                                 {req.vehicle && (
                                     <p className="text-sm text-gray-600">Vehicle: {req.vehicle.brand} {req.vehicle.model}</p>
@@ -206,8 +226,9 @@ const Home = () => {
                     setSelectedDistance={setSelectedDistance}
                     onNodeClick={handleNodeClick}
                     onLinkClick={handleLinkClick}
-                    latestRequest={latestRequest}
-                />
+                    latestRequest={selectedRequest || latestRequest}
+                    latestExperience={latestExperience}
+                    flagRequest={flagRequest} />
             </div>
 
             {/* Conditionally render the LinkSidebar component based on selectedLink */}
@@ -241,11 +262,11 @@ const Home = () => {
                 batteries={batteries}
                 chargingStations={chargingStations}
                 solarPanels={solarPanels}
-                onPostSuccess={handleRefresh} />
+                latestExperience={getLatestExperience} />
 
 
             <Routes>
-                <Route path="/add-entity" element={<AddEntity />} />
+                <Route path="/modify-entity" element={<ModifyEntity />} />
                 <Route path="/view-entities" element={<ViewEntities />} />
             </Routes>
         </div >

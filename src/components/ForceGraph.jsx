@@ -3,7 +3,7 @@ import * as d3 from 'd3';
 import axios from 'axios';
 import { fetchChargingStations, fetchVehicles, fetchBatteries, fetchSolarPanels, fetchExperiences } from '../services/api';
 
-const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, latestRequest }) => {
+const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, latestRequest, latestExperience, flagRequest }) => {
   const svgRef = useRef();
 
   const [stations, setStations] = useState([]);
@@ -87,14 +87,22 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
     let targetVehicle = null;
     let targetBattery = null;
 
+
     if (latestRequest) {
-      if (latestRequest.vehicle) {
-        targetVehicle = vehicles.find(vehicle => vehicle.id === Number(latestRequest.vehicle));
-      } else if (latestRequest.battery) {
-        targetBattery = batteries.find(battery => battery.id === Number(latestRequest.battery));
+      if (flagRequest) {
+        if (latestRequest.vehicle) {
+          targetVehicle = vehicles.find(vehicle => vehicle.id === Number(latestRequest.vehicle.id));
+        } else if (latestRequest.battery) {
+          targetBattery = batteries.find(battery => battery.id === Number(latestRequest.battery.id));
+        }
+      } else {
+        if (latestRequest.vehicle) {
+          targetVehicle = vehicles.find(vehicle => vehicle.id === Number(latestRequest.vehicle));
+        } else if (latestRequest.battery) {
+          targetBattery = batteries.find(battery => battery.id === Number(latestRequest.battery));
+        }
       }
     }
-
 
     let filteredVehicles = [];
 
@@ -364,19 +372,19 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
       .append('line')
       .attr('class', 'link')
       .style('stroke', d => d.color)
-      .style('stroke-opacity', 0.6)
-      .style('stroke-width', d => d.color === 'green' || d.color === 'red' ? 4 : 2);
+      .style('stroke-opacity', 1)
+      .style('stroke-width', 2.5)
+      .style('vector-effect', 'non-scaling-stroke');
+
 
     const distanceLabel = svg.selectAll('.distance-label')
       .data(filteredLinks)
       .enter()
       .append('text')
       .attr('class', 'distance-label')
-      .attr('text-anchor', 'middle')
-      .style('font-size', '8px')
-      .style('fill', '#000')
-      .style('pointer-events', 'none')  // To avoid interfering with drag interactions
-      .text(d => `${d.distance} km`);  // Display the distance in kilometers    
+      .style('font-size', '10px')
+      .text(d => `${d.distance} km`);
+
 
     link.on('click', (event, d) => {
       onLinkClick(d);
@@ -387,7 +395,7 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
       .enter()
       .append('circle')
       .attr('class', 'node')
-      .attr('r', d => d.type === 'station' ? d.originalRadius : 10)
+      .attr('r', d => d.type === 'station' ? d.originalRadius : 12)
       .style('fill', d => d.color)
       .call(d3.drag()
         .on('start', dragstarted)
@@ -407,7 +415,7 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
       .attr('class', 'label')
       .attr('text-anchor', 'middle')
       .attr('dy', 25)
-      .style('font-size', '12px')
+      .style('font-size', '11.5px')
       .text(d => d.label);
 
     // Update the positions of the labels during each tick of the simulation
@@ -453,7 +461,7 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
     return () => {
       svg.selectAll('*').remove();
     };
-  }, [stations, vehicles, experiences, zoomLevel, selectedFeedback, onNodeClick, onLinkClick, dimensions]);
+  }, [stations, vehicles, experiences, zoomLevel, selectedFeedback, onNodeClick, onLinkClick, dimensions, latestRequest, latestExperience, flagRequest]);
 
   return (
     <>

@@ -15,10 +15,10 @@ export default function ChargingStationForm({ chargingStation, updateChargingSta
   return (
     <div>
       <div className="mb-4">
-        <label class="block text-gray-700 text-sm font-bold mb-2" for="locationType">
+        <label className="block text-gray-700 text-sm font-bold mb-2" for="locationType">
           Location Type
         </label>
-        <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+        <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
           type="text"
           placeholder="Location Type"
           name='locationType'
@@ -26,10 +26,10 @@ export default function ChargingStationForm({ chargingStation, updateChargingSta
           value={locationType} />
       </div>
       <div className="mb-4">
-        <label class="block text-gray-700 text-sm font-bold mb-2" for="zipCode">
+        <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="zipCode">
           Zip Code
         </label>
-        <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+        <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
           type="text"
           placeholder="Zip Code (ex: 4654-323)"
           name='zipCode'
@@ -37,10 +37,10 @@ export default function ChargingStationForm({ chargingStation, updateChargingSta
           value={zipCode} />
       </div>
       <div className="mb-4">
-        <label class="block text-gray-700 text-sm font-bold mb-2" for="city">
+        <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="city">
           City
         </label>
-        <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+        <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
           type="text"
           placeholder="City"
           name='city'
@@ -48,10 +48,10 @@ export default function ChargingStationForm({ chargingStation, updateChargingSta
           value={city} />
       </div>
       <div className="mb-4">
-        <label class="block text-gray-700 text-sm font-bold mb-2" for="chargingStandard">
+        <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="chargingStandard">
           Charging Standard
         </label>
-        <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+        <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
           type="text"
           placeholder="Charging Standard"
           name='chargingStandard'
@@ -59,10 +59,10 @@ export default function ChargingStationForm({ chargingStation, updateChargingSta
           value={chargingStandard} />
       </div>
       <div className="mb-4">
-        <label class="block text-gray-700 text-sm font-bold mb-2" for="voltageSupported">
+        <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="voltageSupported">
           Voltage Supported V
         </label>
-        <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+        <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
           type="text"
           placeholder="Voltage "
           name='voltageSupported'
@@ -70,10 +70,10 @@ export default function ChargingStationForm({ chargingStation, updateChargingSta
           value={voltageSupported} />
       </div>
       <div className="mb-4">
-        <label class="block text-gray-700 text-sm font-bold mb-2" for="energyDelivered">
+        <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="energyDelivered">
           Energy Delivered kwh
         </label>
-        <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+        <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
           type="text"
           placeholder="Energy Delivered"
           name='energyDelivered'
@@ -81,10 +81,10 @@ export default function ChargingStationForm({ chargingStation, updateChargingSta
           value={energyDelivered} />
       </div>
       <div className="mb-4">
-        <label class="block text-gray-700 text-sm font-bold mb-2" for="minPowerRange">
+        <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="minPowerRange">
           Min Power Range (W)
         </label>
-        <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+        <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
           type="text"
           placeholder="Min Power Range"
           name='minPowerRange'
@@ -92,10 +92,10 @@ export default function ChargingStationForm({ chargingStation, updateChargingSta
           value={minPowerRange} />
       </div>
       <div className="mb-4">
-        <label class="block text-gray-700 text-sm font-bold mb-2" for="maxPowerRange">
+        <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="maxPowerRange">
           Max Power Range (W)
         </label>
-        <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+        <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
           type="text"
           placeholder=" Max Power Range"
           name='maxPowerRange'
@@ -103,10 +103,10 @@ export default function ChargingStationForm({ chargingStation, updateChargingSta
           value={maxPowerRange} />
       </div>
       <div className="mb-4">
-        <label class="block text-gray-700 text-sm font-bold mb-2" for="connectorType">
+        <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="connectorType">
           Connector Type
         </label>
-        <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+        <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
           type="text"
           placeholder="Connector Type"
           name='connectorType'
@@ -114,10 +114,10 @@ export default function ChargingStationForm({ chargingStation, updateChargingSta
           value={connectorType} />
       </div>
       <div className="mb-4">
-        <label class="block text-gray-700 text-sm font-bold mb-2" for="paymentModel">
+        <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="paymentModel">
           Payment Model
         </label>
-        <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+        <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
           type="text"
           placeholder="Payment Model"
           name='paymentModel'
@@ -126,10 +126,10 @@ export default function ChargingStationForm({ chargingStation, updateChargingSta
       </div>
 
       <div className="mb-4">
-        <label class="block text-gray-700 text-sm font-bold mb-2" for="latitude">
+        <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="latitude">
           Latitude
         </label>
-        <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+        <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
           type="text"
           placeholder="Latitude"
           name='latitude'
@@ -138,10 +138,10 @@ export default function ChargingStationForm({ chargingStation, updateChargingSta
       </div>
 
       <div className="mb-4">
-        <label class="block text-gray-700 text-sm font-bold mb-2" for="longitude">
+        <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="longitude">
           Longitude
         </label>
-        <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+        <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
           type="text"
           placeholder="Longitude"
           name='longitude'

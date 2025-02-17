@@ -110,10 +110,10 @@ export default function VehicleForm({ vehicle, updateVehicle }) {
             </div>
 
             <div className="mb-4">
-                <label class="block text-gray-700 text-sm font-bold mb-2" for="latitude">
+                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="latitude">
                     Latitude
                 </label>
-                <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
                     type="text"
                     placeholder="Latitude"
                     name='latitude'
@@ -122,10 +122,10 @@ export default function VehicleForm({ vehicle, updateVehicle }) {
             </div>
 
             <div className="mb-4">
-                <label class="block text-gray-700 text-sm font-bold mb-2" for="longitude">
+                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="longitude">
                     Longitude
                 </label>
-                <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
                     type="text"
                     placeholder="Longitude"
                     name='longitude'
