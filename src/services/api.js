@@ -1,7 +1,8 @@
 import axios from 'axios';
 
 const API_URL = 'http://localhost:8888';
-const SOLAR_API_URL = 'https://api.forecast.solar/estimate';
+const SOLAR_API_URL = 'https://api.openweathermap.org/data/2.5/weather';
+const API_KEY = '082113b4e42e4bd89e11d6409ce5e93a';
 
 
 // Charging Stations
@@ -164,9 +165,9 @@ export const fetchSolarPanelById = async (id) => {
     }
 }
 
-export const fetchSolarPanelEnergyPred = async (lat, lon, dec, az, kwp) => {
+export const fetchSolarPanelEnergyPred = async (lat, lon) => {
     try {
-        const response = await axios.get(`${SOLAR_API_URL}/${lat}/${lon}/${dec}/${az}/${kwp}`);
+        const response = await axios.get(`${SOLAR_API_URL}?lat=${lat}&lon=${lon}&appid=${API_KEY}`);
         return response.data;
     } catch (error) {
         throw new Error(`Error fetching solar panel energy prediction with error: ${error.message}`);

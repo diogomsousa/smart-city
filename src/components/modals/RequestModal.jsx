@@ -1,6 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import './RequestModal.css'; // Your CSS for styling
 import { postRequest } from "../../services/api";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+
+
+
 
 const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batteries, onPostSuccess, selectedNode }) => {
     if (!isOpen) return null;
@@ -12,9 +17,11 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
         vehicle: null,
         battery: null,
         distance: 50,
+        requestTime: new Date(),
     });
 
     useEffect(() => {
+
         if (selectedNode) {
             const nodeTypeId = Number(selectedNode.id.split("_")[1]);
             setRequest(prevRequest => {
@@ -31,6 +38,7 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
     }, [selectedNode]);
 
 
+
     const handleFilterChange = (e) => {
         const newFilter = e.target.value;
         setFilter(newFilter);
@@ -42,6 +50,8 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
         setRequest((prevRequest) => ({ ...prevRequest, [name]: value }));
     };
 
+    const handleDateChange = (date) => setRequest((prevRequest) => ({ ...prevRequest, requestTime: date }));
+
     const handleDistanceChange = (e) => {
         const distance = e.target.value;
         setRequest((prevRequest) => ({ ...prevRequest, distance }));
@@ -49,32 +59,18 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-
         try {
-            let requestToPost;
-            if (request.entityType === "vehicle") {
-                requestToPost = {
-                    vehicle: { id: request.vehicle },
-                    battery: null,
-                    requestType: request.requestType,
-                    distance: request.distance,
-                    entityType: request.entityType
-                };
-            } else {
-                requestToPost = {
-                    battery: { id: request.battery },
-                    vehicle: null,
-                    requestType: request.requestType,
-                    distance: request.distance,
-                    entityType: request.entityType
-                };
-            }
+            await postRequest({
+                vehicle: request.entityType === "vehicle" ? { id: request.vehicle } : null,
+                battery: request.entityType === "battery" ? { id: request.battery } : null,
+                requestType: request.requestType,
+                distance: request.distance,
+                entityType: request.entityType,
+            });
 
             latestRequest(request);
-            await postRequest(requestToPost);
             onPostSuccess();
             closeRequestModal();
-
         } catch (error) {
             throw new Error(`Error posting request: ${error.message}`);
         }
@@ -187,6 +183,23 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
                             <span>200 Km</span>
                         </div>
                     </div>
+
+                    <div className="mb-4">
+                        <div className="flex flex-col">
+                            <label className="text-gray-700 text-sm font-bold mb-2">Select Time</label>
+                            <DatePicker
+                                selected={request.requestTime}
+                                onChange={handleDateChange}
+                                showTimeSelect
+                                timeFormat='HH:mm'
+                                timeIntervals={30}
+                                timeCaption='time'
+                                dateFormat="dd-MM-yyyy h:mm aa"
+                                className="w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700 shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                            />
+                        </div>
+                    </div>
+
 
                     <div className="requestModal-buttons flex justify-end gap-4 mt-4">
                         <button

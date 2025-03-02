@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as d3 from 'd3';
-import axios from 'axios';
-import { fetchChargingStations, fetchVehicles, fetchBatteries, fetchSolarPanels, fetchExperiences } from '../services/api';
+import { fetchChargingStations, fetchVehicles, fetchBatteries, fetchSolarPanels, fetchExperiences, fetchSolarPanelEnergyPred } from '../services/api';
 
 const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, latestRequest, latestExperience, flagRequest }) => {
   const svgRef = useRef();
@@ -11,6 +10,8 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
   const [batteries, setBatteries] = useState([]);
   const [solarPanels, setSolarPanels] = useState([]);
   const [experiences, setExperiences] = useState([]);
+  const [solarPanelEnergy, setSolarPanelEnergy] = useState([]);
+
   const [dimensions, setDimensions] = useState({
     width: window.innerWidth * 0.8, // 80% of the window width
     height: window.innerHeight * 0.8 // 80% of the window height
@@ -39,6 +40,77 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
     }
     return '#999'; // Default color 
   }
+
+  const predictSolarEnergy = (currentTime, sunriseTime, sunsetTime) => {
+    const sunrise = new Date(`1970-01-01T${sunriseTime}:00`).getTime();
+    const sunset = new Date(`1970-01-01T${sunsetTime}:00`).getTime();
+    const noon = sunrise + (sunset - sunrise) / 2; // Midday
+
+    const current = new Date(`1970-01-01T${currentTime}:00`).getTime();
+
+    let energyPercentage = 0;
+
+    if (current < sunrise || current > sunset) {
+      energyPercentage = 0; // Before sunrise or after sunset
+    } else if (current <= noon) {
+      energyPercentage = ((current - sunrise) / (noon - sunrise)) * 100;
+    } else {
+      energyPercentage = ((sunset - current) / (sunset - noon)) * 100;
+    }
+
+    return Math.round(energyPercentage);
+  };
+
+  const fetchSolarEnergyData = async () => {
+    const currentTime = new Date().toLocaleTimeString("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
+    let updatedSolarPanelEnergy = [];
+
+    for (let index = 0; index < solarPanels.length; index++) {
+      const element = solarPanels[index];
+      try {
+        const solarPanelEnergyData = await fetchSolarPanelEnergyPred(element.latitude, element.longitude);
+
+        const sunriseTimestamp = solarPanelEnergyData.sys.sunrise;
+        const sunsetTimestamp = solarPanelEnergyData.sys.sunset;
+
+        const sunriseTime = new Date(sunriseTimestamp * 1000).toLocaleTimeString("en-GB", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+
+        const sunsetTime = new Date(sunsetTimestamp * 1000).toLocaleTimeString("en-GB", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+
+        // const today = new Date().toDateString(); // Get today's date as a string
+        // const requestDate = new Date(latestRequest.requestTime).toDateString(); // Convert requestTime to a date string
+        // const solarDatePrev = requestDate === today ? latestRequest.requestTime : currentTime;
+
+        const solarDatePrev = latestRequest.requestTime != new Date() ? latestRequest.requestTime : currentTime;
+
+        // Calculate energy prediction
+        const energyPercentage = predictSolarEnergy(solarDatePrev, sunriseTime, sunsetTime);
+
+        updatedSolarPanelEnergy.push({
+          id: element.id,
+          energyPercentage,
+        });
+
+      } catch (error) {
+        console.error(`❌ Error fetching energy data for solar panel ${element.id}:`, error);
+      }
+    }
+
+    setSolarPanelEnergy(updatedSolarPanelEnergy);
+  };
+
+
+
 
   useEffect(() => {
     const loadData = async () => {
@@ -103,6 +175,8 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
         }
       }
     }
+
+    fetchSolarEnergyData();
 
     let filteredVehicles = [];
 
@@ -199,13 +273,25 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
           color: 'green',
           label: `${battery.modelNumber}`
         })),
-        ...solarPanels.map(solarPanel => ({
-          ...solarPanel,
-          id: `solarPanel_${solarPanel.id}`,
-          type: 'solarPanel',
-          color: 'orange',
-          label: `${solarPanel.modelNumber}`
-        })),
+        ...solarPanels.map(solarPanel => {
+          const energyData = solarPanelEnergy.find(e => e.id === solarPanel.id);
+          const solarPercentage = energyData ? `${energyData.energyPercentage}%` : "N/A";
+
+          return {
+            ...solarPanel,
+            id: `solarPanel_${solarPanel.id}`,
+            type: 'solarPanel',
+            color: 'orange',
+            label: `${solarPanel.modelNumber} (${solarPercentage})`
+          };
+        }),
+        // ...solarPanels.map(solarPanel => ({
+        //   ...solarPanel,
+        //   id: `solarPanel_${solarPanel.id}`,
+        //   type: 'solarPanel',
+        //   color: 'orange',
+        //   label: `${solarPanel.modelNumber}`
+        // })),
       ];
     }
 

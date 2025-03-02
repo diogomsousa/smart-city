@@ -46,3 +46,16 @@
     border-radius: 4px;
     cursor: pointer;
 }
+
+/* styles/globals.css */
+.react-datepicker {
+    @apply bg-white border border-gray-300 rounded-md shadow-lg p-2;
+}
+
+.react-datepicker__header {
+    @apply bg-blue-500 text-white;
+}
+
+.react-datepicker__day--selected {
+    @apply bg-blue-500 text-white;
+}

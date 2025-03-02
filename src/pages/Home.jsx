@@ -7,7 +7,7 @@ import LinkSidebar from "../components/sidebars/LinkSidebar";
 import RequestModal from "../components/modals/RequestModal";
 import ExperienceModal from "../components/modals/ExperienceModal";
 import ForceGraph from "../components/ForceGraph";
-import { fetchVehicles, fetchChargingStations, fetchBatteries, fetchSolarPanels, fetchExperiences, fetchRequests, fetchSolarPanelEnergyPred } from "../services/api";
+import { fetchVehicles, fetchChargingStations, fetchBatteries, fetchSolarPanels, fetchExperiences, fetchRequests } from "../services/api";
 import ModifyEntity from "./ModifyEntity";
 
 const Home = () => {
@@ -47,8 +47,6 @@ const Home = () => {
 
         const fetchData = async () => {
 
-            const solarPanelPred = await fetchSolarPanelEnergyPred(41.442, -8.29561, 70, 80, 56);
-            console.log(solarPanelPred);
 
             try {
                 const vehicleData = await fetchVehicles(); // Fetch vehicles
@@ -76,6 +74,9 @@ const Home = () => {
 
         fetchData();
     }, [refresh]); // Trigger fetchData whenever `refresh` changes
+
+
+
 
     const handleFeedbackChange = (event) => {
         const { value, checked } = event.target;

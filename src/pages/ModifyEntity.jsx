@@ -49,6 +49,7 @@ export default function ModifyEntity() {
     const [solarPanel, setSolarPanel] = useState({
         modelNumber: "",
         generationCapacity: 0,
+        azimuth: 0,
         minVoltage: 40,
         maxVoltage: 100,
         conversionEfficiency: 20,

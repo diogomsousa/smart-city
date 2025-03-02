@@ -2,7 +2,7 @@ import React from 'react'
 
 export default function SolarPanelForm({ solarPanel, updateSolarPanel }) {
 
-    const { modelNumber, generationCapacity, minVoltage, maxVoltage, conversionEfficiency, status, latitude, longitude } = solarPanel;
+    const { modelNumber, generationCapacity, azimuth, minVoltage, maxVoltage, conversionEfficiency, status, latitude, longitude } = solarPanel;
 
     const handleChangeSolarPanel = (e) => {
         const { name, value } = e.target;
@@ -37,6 +37,19 @@ export default function SolarPanelForm({ solarPanel, updateSolarPanel }) {
                         name="generationCapacity"
                         onChange={handleChangeSolarPanel}
                         value={generationCapacity}
+                    />
+                </div>
+
+                <div className="mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="azimuth">
+                        Azimuth
+                    </label>
+                    <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                        type="text"
+                        placeholder="Azimuth"
+                        name="azimuth"
+                        onChange={handleChangeSolarPanel}
+                        value={azimuth}
                     />
                 </div>
 
