@@ -1,7 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import './ViewEntities.css';
 import { useNavigate } from 'react-router-dom';
-import { fetchChargingStations, fetchVehicles, fetchBatteries, fetchSolarPanels, fetchExperiences, fetchRequests, deleteStation, deleteVehicle, deleteBattery, deleteSolarPanel, deleteExperience, deleteRequest } from '../services/api';
+import { fetchChargingStations, deleteChargingStation } from "../services/chargingStations";
+import { fetchVehicles, deleteVehicle } from "../services/vehicles";
+import { fetchBatteries, deleteBattery } from "../services/batteries";
+import { fetchSolarPanels, deleteSolarPanel } from "../services/solarPanels";
+import { fetchExperiences, deleteExperience } from "../services/experiences";
+import { fetchRequests, deleteRequest } from "../services/requests";
+
 
 export default function ViewEntities() {
     const [stations, setStations] = useState([]);
@@ -83,7 +89,7 @@ export default function ViewEntities() {
 
             // Define a mapping for delete functions and state updates
             const deleteActions = {
-                station: { deleteFunc: deleteStation, setFunc: setStations, state: stations },
+                station: { deleteFunc: deleteChargingStation, setFunc: setStations, state: stations },
                 vehicle: { deleteFunc: deleteVehicle, setFunc: setVehicles, state: vehicles },
                 battery: { deleteFunc: deleteBattery, setFunc: setBatteries, state: batteries },
                 solarPanel: { deleteFunc: deleteSolarPanel, setFunc: setSolarPanels, state: solarPanels },

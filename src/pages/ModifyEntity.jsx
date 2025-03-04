@@ -6,7 +6,11 @@ import VehicleForm from '../components/forms/VehicleForm';
 import ChargingStationForm from '../components/forms/ChargingStationForm';
 import BatteryForm from '../components/forms/BatteryForm';
 import SolarPanelForm from '../components/forms/SolarPanelForm';
-import { postChargingStation, postVehicle, postBattery, postSolarPanel, fetchBatteryById, fetchVehicleById, fetchSolarPanelById, fetchChargingStationsById, putVehicle, putChargingStation, putSolarPanel, putBattery } from '../services/api';
+import { postChargingStation, fetchChargingStationById, putChargingStation } from "../services/chargingStations";
+import { postVehicle, fetchVehicleById, putVehicle } from "../services/vehicles";
+import { postBattery, fetchBatteryById, putBattery } from "../services/batteries";
+import { postSolarPanel, fetchSolarPanelById, putSolarPanel } from "../services/solarPanels";
+
 
 export default function ModifyEntity() {
 
@@ -83,7 +87,7 @@ export default function ModifyEntity() {
                     const solarPanelData = await fetchSolarPanelById(entityId);
                     setSolarPanel(solarPanelData);
                 } else if (entityType === 'chargingStation') {
-                    const chargingStationData = await fetchChargingStationsById(entityId);
+                    const chargingStationData = await fetchChargingStationById(entityId);
                     setChargingStation(chargingStationData);
                 } else {
                     const vehicleData = await fetchVehicleById(entityId);

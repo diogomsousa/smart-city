@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './RequestModal.css'; // Your CSS for styling
-import { postRequest } from "../../services/api";
+import { postRequest } from "../../services/requests";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 

@@ -1,6 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as d3 from 'd3';
-import { fetchChargingStations, fetchVehicles, fetchBatteries, fetchSolarPanels, fetchExperiences, fetchSolarPanelEnergyPred } from '../services/api';
+import { fetchChargingStations } from '../services/chargingStations';
+import { fetchVehicles } from '../services/vehicles';
+import { fetchBatteries } from '../services/batteries';
+import { fetchSolarPanels, fetchSolarPanelEnergyPred } from '../services/solarPanels';
+import { fetchExperiences } from '../services/experiences';
 
 const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, latestRequest, latestExperience, flagRequest }) => {
   const svgRef = useRef();
@@ -91,10 +95,20 @@ const ForceGraph = ({ zoomLevel, selectedFeedback, onNodeClick, onLinkClick, lat
         // const requestDate = new Date(latestRequest.requestTime).toDateString(); // Convert requestTime to a date string
         // const solarDatePrev = requestDate === today ? latestRequest.requestTime : currentTime;
 
-        const solarDatePrev = latestRequest.requestTime != new Date() ? latestRequest.requestTime : currentTime;
+        //const solarDatePrev = latestRequest.requestTime != new Date() ? latestRequest.requestTime : currentTime;
+
+
+
+        const energyPercentage = predictSolarEnergy(
+          latestRequest
+            ? new Date(latestRequest.requestTime).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
+            : currentTime,
+          sunriseTime,
+          sunsetTime
+        );
 
         // Calculate energy prediction
-        const energyPercentage = predictSolarEnergy(solarDatePrev, sunriseTime, sunsetTime);
+
 
         updatedSolarPanelEnergy.push({
           id: element.id,

@@ -7,7 +7,12 @@ import LinkSidebar from "../components/sidebars/LinkSidebar";
 import RequestModal from "../components/modals/RequestModal";
 import ExperienceModal from "../components/modals/ExperienceModal";
 import ForceGraph from "../components/ForceGraph";
-import { fetchVehicles, fetchChargingStations, fetchBatteries, fetchSolarPanels, fetchExperiences, fetchRequests } from "../services/api";
+import { fetchVehicles } from "../services/vehicles";
+import { fetchChargingStations } from "../services/chargingStations";
+import { fetchBatteries } from "../services/batteries";
+import { fetchSolarPanels } from "../services/solarPanels";
+import { fetchExperiences } from "../services/experiences";
+import { fetchRequests } from "../services/requests";
 import ModifyEntity from "./ModifyEntity";
 
 const Home = () => {
