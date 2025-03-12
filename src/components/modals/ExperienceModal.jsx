@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import './ExperienceModal.css';
+import '../../styles/modals/ExperienceModal.css';
 import { postExperience } from "../../services/experiences";
 
 export default function ExperienceModal({ isOpen, closeExperienceModal, vehicles, batteries, chargingStations, solarPanels, latestExperience }) {

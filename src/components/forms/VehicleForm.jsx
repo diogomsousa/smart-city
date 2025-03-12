@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import TimePicker from '../TimePicker';
-import './VehicleForm.css';
+import '../../styles/forms/VehicleForm.css';
 
 export default function VehicleForm({ vehicle, updateVehicle }) {
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import './LinkSidebar.css';
+import '../../styles/sidebars/LinkSidebar.css';
 
 const LinkSidebar = ({ selectedLink, handleBackClick, vehicles, chargingStations, batteries, solarPanels, experiences }) => {
     const renderSidebarContent = () => {

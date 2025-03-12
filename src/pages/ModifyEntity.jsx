@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
 import { useNavigate, useLocation } from 'react-router-dom';
-import './ModifyEntity.css';
+import '../styles/pages/ModifyEntity.css';
 import VehicleForm from '../components/forms/VehicleForm';
 import ChargingStationForm from '../components/forms/ChargingStationForm';
 import BatteryForm from '../components/forms/BatteryForm';

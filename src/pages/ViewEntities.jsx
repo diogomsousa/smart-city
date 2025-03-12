@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import './ViewEntities.css';
+import '../styles/pages/ViewEntities.css';
 import { useNavigate } from 'react-router-dom';
 import { fetchChargingStations, deleteChargingStation } from "../services/chargingStations";
 import { fetchVehicles, deleteVehicle } from "../services/vehicles";
