@@ -12,6 +12,8 @@ const ForceGraph = ({ selectedFeedback, onNodeClick, onLinkClick, latestRequest,
     // Get window dimensions from the resize handler hook
     const dimensions = useResizeHandler();
 
+
+    console.log(selectedFeedback);
     // Call the custom hook for D3 graph logic
     useForceGraph({
         svgRef,

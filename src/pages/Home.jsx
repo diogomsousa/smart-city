@@ -62,17 +62,17 @@ const Home = () => {
         <div className="App">
             <div className="sidebar">
                 <div className="checkbox-container">
-                    <div className="filter-card">
-                        <label className="block text-gray-700 text-lg font-bold mb-4">Filter By Feedback</label>
+                    <label className="feedback-title text-gray-800 font-bold text-base mb-4">Filter By Feedback</label>
+                    <div className="filter-card mt-3">
                         {["positive", "negative", "neutral"].map((type) => (
-                            <div key={type} className="flex items-center mb-4">
+                            <div key={type} className="flex mb-4">
                                 <input
                                     type="checkbox"
                                     value={type}
-                                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded"
+                                    className="text-blue-600 bg-gray-100 border-gray-300 rounded mb-2"
                                     onChange={handleFeedbackChange}
                                 />
-                                <label className="ml-2 text-sm font-medium text-gray-900">{type.charAt(0).toUpperCase() + type.slice(1)}</label>
+                                <label className="ml-2 text-gray-800">{type.charAt(0).toUpperCase() + type.slice(1)}</label>
                             </div>
                         ))}
                     </div>
@@ -94,18 +94,19 @@ const Home = () => {
                         </div>
                     </div>
                 </div>
-
-                <div className="requests-section">
-                    <h3 className="text-lg font-bold mb-4">Requests</h3>
-                    <div className="requests-cards">
-                        {requests.map((req, index) => (
-                            <div key={index} className="request-card bg-gray-200 p-4 mb-2 rounded" onClick={() => handleRequestCardClick(req)}>
-                                <p className="text-sm font-medium text-gray-800">Type: {req.entityType}</p>
-                                {req.vehicle && <p className="text-sm text-gray-600">Vehicle: {req.vehicle.brand} {req.vehicle.model}</p>}
-                                {req.battery && <p className="text-sm text-gray-600">Battery: {req.battery.modelNumber}</p>}
-                                <p className="text-sm text-gray-600">Distance: {req.distance} km</p>
-                            </div>
-                        ))}
+                <div className="requests-container">
+                    <h3 className="requests-title text-gray-800 font-bold text-base mb-4">Requests</h3>
+                    <div className="requests-section">
+                        <div className="requests-cards">
+                            {requests.map((req, index) => (
+                                <div key={index} className="request-card bg-gray-200 p-4 mb-2 rounded" onClick={() => handleRequestCardClick(req)}>
+                                    <p className="text-sm font-medium text-gray-800">Type: {req.entityType}</p>
+                                    {req.vehicle && <p className="text-sm text-gray-600">Vehicle: {req.vehicle.brand} {req.vehicle.model}</p>}
+                                    {req.battery && <p className="text-sm text-gray-600">Battery: {req.battery.modelNumber}</p>}
+                                    <p className="text-sm text-gray-600">Distance: {req.distance} km</p>
+                                </div>
+                            ))}
+                        </div>
                     </div>
                 </div>
             </div>

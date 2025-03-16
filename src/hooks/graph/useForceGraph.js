@@ -38,6 +38,7 @@ const useForceGraph = ({
             }
         }
 
+
         fetchSolarEnergyData(solarPanels, latestRequest);
 
         let filteredVehicles = [];
@@ -90,7 +91,7 @@ const useForceGraph = ({
             nodes = [
                 ...filteredSolarPanels.map(solarPanel => {
                     const energyData = solarPanelEnergy.find(e => e.id === solarPanel.id);
-                    const solarPercentage = energyData ? `${energyData.energyPercentage}%` : "N/A";
+                    const solarPercentage = `${energyData.energyPercentage}%`;
 
                     return {
                         ...solarPanel,
@@ -298,6 +299,8 @@ const useForceGraph = ({
                 return true;
             }
         });
+
+        console.log(filteredLinks);
 
         graphRender(svg, nodes, filteredLinks, width, height, onNodeClick, onLinkClick);
 

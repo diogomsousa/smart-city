@@ -2,47 +2,64 @@
     margin: 10px;
 }
 
+.feedback-title {
+    top: 0;
+    z-index: 10;
+    padding: 0.5rem 0;
+    text-align: left;
+    font-weight: bold;
+}
+
+.requests-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: 350px;
+}
+
+.requests-title {
+    position: sticky;
+    top: 0;
+    background-color: white;
+    z-index: 10;
+    padding: 0.5rem 0;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
 .requests-section {
-    margin-top: auto;
     padding: 0.3rem;
-    max-height: 200px;
-    /* Limit height to fit 3 cards */
+    width: 100%;
     overflow-y: auto;
-    /* Enable scrolling for additional cards */
-    /* Optional: Add a border for separation */
     border-radius: 6px;
-    /* Consistent background */
+    display: flex;
+    flex-direction: column-reverse;
 }
 
 .requests-cards {
     display: flex;
-    flex-direction: column;
+    flex-direction: column-reverse;
     gap: 8px;
-    /* Add space between cards */
     padding-right: 8px;
+    flex-grow: 1;
+    justify-content: flex-end;
 }
 
 .request-card {
     background-color: #ffffff;
-    /* Slight contrast for cards */
     border: 1px solid #ddd;
     padding: 10px;
     border-radius: 6px;
     transition: none;
     width: 100%;
-    /* Ensure consistent width */
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    /* Subtle shadow for depth */
     box-sizing: border-box;
-    /* Include padding and border in width */
     margin-bottom: 8px;
-    /* Add margin to space out cards */
 }
 
 .request-card:hover {
     transform: none;
     background-color: #f1f1f1;
-    /* Slight hover effect for clarity */
 }
 
 .request-card p {
@@ -51,15 +68,12 @@
     line-height: 1.4;
 }
 
-/* Ensure sidebar buttons and cards align visually */
 .button-sidebar-container button,
 .request-card {
     width: 100%;
-    /* Match width with buttons */
     box-sizing: border-box;
 }
 
-/* Scrollbar customization (optional) */
 .requests-section::-webkit-scrollbar {
     width: 8px;
 }
@@ -84,4 +98,27 @@
     justify-content: center;
     align-items: center;
     overflow: hidden;
+}
+
+
+.filter-card {
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #ddd;
+    width: 100%;
+}
+
+.filter-card:last-child {
+    border-bottom: none;
+}
+
+.filter-card h2 {
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.filter-card label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
 }

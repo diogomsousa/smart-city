@@ -31,34 +31,6 @@ body {
   width: 100%;
 }
 
-/* Filter card adjustments */
-.filter-card {
-  margin-bottom: 15px;
-  /* Reduced margin */
-  padding-bottom: 15px;
-  /* Reduced padding */
-  border-bottom: 1px solid #ddd;
-  width: 100%;
-}
-
-.filter-card:last-child {
-  border-bottom: none;
-}
-
-.filter-card h2 {
-  margin-bottom: 8px;
-  /* Reduced margin */
-  font-size: 14px;
-  /* Smaller font size for filter headings */
-}
-
-.filter-card label {
-  display: block;
-  margin-bottom: 6px;
-  /* Smaller margin between labels */
-  font-size: 12px;
-  /* Smaller font size for labels */
-}
 
 /* Carbon filter section */
 .carbon-filter {
