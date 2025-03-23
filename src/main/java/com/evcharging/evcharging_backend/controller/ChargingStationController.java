@@ -51,7 +51,7 @@ public class ChargingStationController {
         ChargingStation updateChargingStation = chargingStationRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Charging Station doesn't exist with id: " + id));
 
-        BeanUtils.copyProperties(chargingStationDetails, updateChargingStation, "id");
+        BeanUtils.copyProperties(chargingStationDetails, updateChargingStation);
 
         return ResponseEntity.ok(chargingStationRepository.save(updateChargingStation));
     }

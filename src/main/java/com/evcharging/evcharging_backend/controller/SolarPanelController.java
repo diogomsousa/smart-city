@@ -51,7 +51,7 @@ public class SolarPanelController {
         SolarPanel updateSolarPanel = solarPanelRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Solar Panel doesn't exist with id: " + id));
 
-        BeanUtils.copyProperties(solarPanelDetails, updateSolarPanel, "id");
+        BeanUtils.copyProperties(solarPanelDetails, updateSolarPanel);
 
         return ResponseEntity.ok(solarPanelRepository.save(updateSolarPanel));
     }

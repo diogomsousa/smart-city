@@ -52,7 +52,7 @@ public class VehicleController {
         Vehicle updateVehicle = vehicleRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Vehicle doesn't exist with id: " + id));
 
-        BeanUtils.copyProperties(vehicleDetails, updateVehicle, "id");
+        BeanUtils.copyProperties(vehicleDetails, updateVehicle);
 
         return ResponseEntity.ok(vehicleRepository.save(updateVehicle));
     }

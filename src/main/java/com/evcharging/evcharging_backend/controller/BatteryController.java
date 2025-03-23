@@ -54,7 +54,7 @@ public class BatteryController {
         Battery updateBattery = batteryRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Battery doesn't exist with id: " + id));
 
-        BeanUtils.copyProperties(batteryDetails, updateBattery, "id");
+        BeanUtils.copyProperties(batteryDetails, updateBattery);
 
         return ResponseEntity.ok(batteryRepository.save(updateBattery));
     }

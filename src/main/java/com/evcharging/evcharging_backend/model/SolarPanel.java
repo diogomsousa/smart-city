@@ -13,8 +13,11 @@ public class SolarPanel {
     private Long id;
     private String modelNumber;
     private Double generationCapacity;
+    private Double azimuth;
     private Double minVoltage;
-    private Double maxVoltage; 
+    private Double maxVoltage;
+    private Double minPowerRange;
+    private Double maxPowerRange;
     private Double conversionEfficiency;
     private boolean status;
     private Double longitude;
