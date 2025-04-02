@@ -2,15 +2,15 @@ import { useState, useEffect } from 'react';
 
 const useResizeHandler = () => {
     const [dimensions, setDimensions] = useState({
-        width: window.innerWidth * 0.8,
-        height: window.innerHeight * 0.8,
+        width: window.innerWidth * 0.9,
+        height: window.innerHeight * 0.9,
     });
 
     useEffect(() => {
         const handleResize = () => {
             setDimensions({
-                width: window.innerWidth * 0.8,
-                height: window.innerHeight * 0.8,
+                width: window.innerWidth * 0.9,
+                height: window.innerHeight * 0.9,
             });
         };
 

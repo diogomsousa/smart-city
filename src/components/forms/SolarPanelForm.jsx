@@ -2,7 +2,7 @@ import React from 'react'
 
 export default function SolarPanelForm({ solarPanel, updateSolarPanel }) {
 
-    const { modelNumber, generationCapacity, azimuth, minVoltage, maxVoltage, conversionEfficiency, status, latitude, longitude } = solarPanel;
+    const { modelNumber, generationCapacity, azimuth, minVoltage, maxVoltage, minPowerRange, maxPowerRange, conversionEfficiency, status, latitude, longitude } = solarPanel;
 
     const handleChangeSolarPanel = (e) => {
         const { name, value } = e.target;
@@ -76,6 +76,33 @@ export default function SolarPanelForm({ solarPanel, updateSolarPanel }) {
                         name="maxVoltage"
                         onChange={handleChangeSolarPanel}
                         value={maxVoltage}
+                    />
+                </div>
+
+
+                <div className="mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="minPowerRange">
+                        Min Power Range(kwH)
+                    </label>
+                    <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                        type="text"
+                        placeholder="Min Power Range"
+                        name="minPowerRange"
+                        onChange={handleChangeSolarPanel}
+                        value={minPowerRange}
+                    />
+                </div>
+
+                <div className="mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="maxPowerRange">
+                        Max Power Range(kwH)
+                    </label>
+                    <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                        type="text"
+                        placeholder="Max Power Range"
+                        name="maxPowerRange"
+                        onChange={handleChangeSolarPanel}
+                        value={maxPowerRange}
                     />
                 </div>
 

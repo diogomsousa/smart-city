@@ -9,6 +9,8 @@ import { postChargingStation, fetchChargingStationById, putChargingStation } fro
 import { postVehicle, fetchVehicleById, putVehicle } from "../services/vehicles";
 import { postBattery, fetchBatteryById, putBattery } from "../services/batteries";
 import { postSolarPanel, fetchSolarPanelById, putSolarPanel } from "../services/solarPanels";
+import { postHouse, fetchHouseById, putHouse } from '../services/houses';
+import HouseForm from '../components/forms/HouseForm';
 
 
 export default function ModifyEntity() {
@@ -21,6 +23,8 @@ export default function ModifyEntity() {
     const entityType = location.state?.type;
 
     const [filter, setFilter] = useState(entityType || 'vehicle'); //Default as 'vehicle'
+
+    const [selectedPanels, setSelectedPanels] = useState([]);
 
     const [chargingStation, setChargingStation] = useState({
         locationType: "",
@@ -38,6 +42,7 @@ export default function ModifyEntity() {
     });
 
     const [vehicle, setVehicle] = useState({
+        registration: "",
         brand: "",
         model: "",
         portLocation: "",
@@ -55,6 +60,8 @@ export default function ModifyEntity() {
         azimuth: 0,
         minVoltage: 40,
         maxVoltage: 100,
+        minPowerRange: 500,
+        maxPowerRange: 1500,
         conversionEfficiency: 20,
         status: true,
         longitude: 0,
@@ -74,6 +81,18 @@ export default function ModifyEntity() {
         latitude: 0
     });
 
+    const [house, setHouse] = useState({
+        doorNumber: "",
+        connectorType: "",
+        hasSolarPanel: true,
+        minChargingPower: 500,
+        maxChargingPower: 1500,
+        solarPanelList: [],
+        energyStored: 0,
+        longitude: 0,
+        latitude: 0
+    });
+
 
     useEffect(() => {
 
@@ -88,9 +107,12 @@ export default function ModifyEntity() {
                 } else if (entityType === 'chargingStation') {
                     const chargingStationData = await fetchChargingStationById(entityId);
                     setChargingStation(chargingStationData);
-                } else {
+                } else if (entityType === 'vehicle') {
                     const vehicleData = await fetchVehicleById(entityId);
                     setVehicle(vehicleData);
+                } else {
+                    const houseData = await fetchHouseById(entityId);
+                    setHouse(houseData);
                 }
             }
         }
@@ -102,11 +124,18 @@ export default function ModifyEntity() {
     const updateChargingStation = (updatedChargingStation) => setChargingStation(updatedChargingStation);
     const updateBattery = (updatedBattery) => setBattery(updatedBattery);
     const updateSolarPanel = (updatedSolarPanel) => setSolarPanel(updatedSolarPanel);
+    const updateHouse = (updatedHouse) => {
+        setHouse({
+            ...updatedHouse,
+            solarPanelList: selectedPanels,
+        });
+    };
+
 
     const validateForm = (entity) => {
         switch (entity) {
             case 'vehicle':
-                return vehicle.brand && vehicle.model && vehicle.portLocation && vehicle.connectorType && vehicle.thermalSystem && vehicle.chargingBehavior;
+                return vehicle.registration && vehicle.brand && vehicle.model && vehicle.portLocation && vehicle.connectorType && vehicle.thermalSystem && vehicle.chargingBehavior;
             case 'chargingStation':
                 return chargingStation.locationType && chargingStation.zipCode && chargingStation.city && chargingStation.chargingStandard && chargingStation.voltageSupported
                     && chargingStation.energyDelivered && chargingStation.minPowerRange && chargingStation.maxPowerRange && chargingStation.connectorType && chargingStation.paymentModel
@@ -117,6 +146,8 @@ export default function ModifyEntity() {
             case 'solarPanel':
                 return solarPanel.modelNumber && solarPanel.generationCapacity && solarPanel.minVoltage && solarPanel.maxVoltage && solarPanel.conversionEfficiency && solarPanel.status
                     && solarPanel.longitude && solarPanel.latitude;
+            case 'house':
+                return house.doorNumber && house.connectorType && house.hasSolarPanel && house.minChargingPower && house.maxChargingPower && house.solarPanelList && house.energyStored && house.latitude && house.longitude;
             default:
                 return false;
         }
@@ -124,6 +155,12 @@ export default function ModifyEntity() {
 
     const onSubmit = async (e) => {
         e.preventDefault();
+
+        if (filter === 'house') {
+            house.solarPanelList = selectedPanels;
+        }
+
+        console.log(house.solarPanelList);
 
         //Check if form is valid
         if (!validateForm(filter)) {
@@ -147,6 +184,9 @@ export default function ModifyEntity() {
                     case 'solarPanel':
                         await putSolarPanel(solarPanel.id, solarPanel);
                         break;
+                    case 'house':
+                        await putHouse(house.id, house);
+                        break;
                     default:
                         alert("Cannot update data because Entity Type was not found!");
                         break;
@@ -164,6 +204,9 @@ export default function ModifyEntity() {
                         break;
                     case 'solarPanel':
                         await postSolarPanel(solarPanel);
+                        break;
+                    case 'house':
+                        await postHouse(house);
                         break;
                     default:
                         alert("Cannot post data because Entity Type was not found!");
@@ -190,6 +233,9 @@ export default function ModifyEntity() {
                 return <BatteryForm battery={battery} updateBattery={updateBattery} />;
             case "solarPanel":
                 return <SolarPanelForm solarPanel={solarPanel} updateSolarPanel={updateSolarPanel} />;
+            case "house":
+                return <HouseForm house={house} updateHouse={updateHouse} selectedPanels={selectedPanels} setSelectedPanels={setSelectedPanels} />
+
             default:
                 return null;
         }
@@ -211,7 +257,7 @@ export default function ModifyEntity() {
                 < div className="filters-section">
                     <div className="add-entity-filters-container">
                         <div className="flex">
-                            {["vehicle", "chargingStation", "battery", "solarPanel"].map((entity) => (
+                            {["house", "vehicle", "chargingStation", "battery", "solarPanel"].map((entity) => (
                                 <div key={entity} className="flex items-center me-4">
                                     <input
                                         type="radio"

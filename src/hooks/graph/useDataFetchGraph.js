@@ -4,30 +4,33 @@ import { fetchVehicles } from '../../services/vehicles';
 import { fetchBatteries } from '../../services/batteries';
 import { fetchSolarPanels } from '../../services/solarPanels';
 import { fetchExperiences } from '../../services/experiences';
-import { fetchSolarEnergyData } from '../../utils/graph/graphUtils';
+import { fetchHouses } from '../../services/houses';
 
-const useDataFetchGraph = (latestRequest) => {
+const useDataFetchGraph = () => {
     const [stations, setStations] = useState([]);
     const [vehicles, setVehicles] = useState([]);
     const [batteries, setBatteries] = useState([]);
     const [solarPanels, setSolarPanels] = useState([]);
     const [experiences, setExperiences] = useState([]);
-    const [solarPanelEnergy, setSolarPanelEnergy] = useState([]);
+    const [houses, setHouses] = useState([]);
+
 
     useEffect(() => {
         const loadData = async () => {
             try {
-                const [stationData, vehicleData, batteryData, solarPanelData, experienceData] = await Promise.all([
+                const [stationData, vehicleData, batteryData, solarPanelData, houseData, experienceData] = await Promise.all([
                     fetchChargingStations(),
                     fetchVehicles(),
                     fetchBatteries(),
                     fetchSolarPanels(),
+                    fetchHouses(),
                     fetchExperiences(),
                 ]);
                 setStations(stationData);
                 setVehicles(vehicleData);
                 setBatteries(batteryData);
                 setSolarPanels(solarPanelData);
+                setHouses(houseData);
                 setExperiences(experienceData);
             } catch (error) {
                 console.error(`Error loading data: ${error.message}`);
@@ -36,17 +39,9 @@ const useDataFetchGraph = (latestRequest) => {
         loadData();
     }, []);
 
-    useEffect(() => {
-        if (solarPanels.length > 0) {
-            const fetchEnergyData = async () => {
-                const updatedEnergy = await fetchSolarEnergyData(solarPanels, latestRequest);
-                setSolarPanelEnergy(updatedEnergy);
-            };
-            fetchEnergyData();
-        }
-    }, [solarPanels, latestRequest]);
 
-    return { stations, vehicles, batteries, solarPanels, experiences, solarPanelEnergy };
+
+    return { stations, vehicles, batteries, solarPanels, houses, experiences };
 };
 
 export default useDataFetchGraph;

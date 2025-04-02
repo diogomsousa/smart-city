@@ -5,8 +5,6 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 
 
-
-
 const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batteries, onPostSuccess, selectedNode }) => {
     if (!isOpen) return null;
 
@@ -66,6 +64,7 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
                 requestType: request.requestType,
                 distance: request.distance,
                 entityType: request.entityType,
+                requestTime: request.requestTime
             });
 
             latestRequest(request);
@@ -124,7 +123,7 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
                                     id="vehicle"
                                     name="vehicle"
                                     className="shadow border border-gray-300 rounded w-full py-2 px-3 text-gray-700"
-                                    value={request.vehicle?.id || ""}
+                                    value={request.vehicle?.id}
                                     onChange={handleChange}>
                                     {!request.vehicle && <option value="">Select a vehicle</option>}
                                     {vehicles.length > 0 &&
@@ -150,14 +149,15 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
                                     id="battery"
                                     name="battery"
                                     className="shadow border border-gray-300 rounded w-full py-2 px-3 text-gray-700"
-                                    value={request.vehicle?.id || ""}
+                                    value={request.battery?.id}
                                     onChange={handleChange} >
                                     {!request.battery && <option value="">Select a battery</option>}
-                                    {batteries.map((b) => (
-                                        <option key={b.id} value={b.id}>
-                                            {b.modelNumber}
-                                        </option>
-                                    ))}
+                                    {batteries.length > 0 &&
+                                        batteries.map((b) => (
+                                            <option key={b.id} value={b.id}>
+                                                {b.modelNumber}
+                                            </option>
+                                        ))}
                                 </select>
 
                             </div>

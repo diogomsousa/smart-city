@@ -7,6 +7,7 @@ import { fetchBatteries, deleteBattery } from "../services/batteries";
 import { fetchSolarPanels, deleteSolarPanel } from "../services/solarPanels";
 import { fetchExperiences, deleteExperience } from "../services/experiences";
 import { fetchRequests, deleteRequest } from "../services/requests";
+import { fetchHouses, deleteHouse } from '../services/houses';
 
 
 export default function ViewEntities() {
@@ -14,6 +15,7 @@ export default function ViewEntities() {
     const [vehicles, setVehicles] = useState([]);
     const [batteries, setBatteries] = useState([]);
     const [solarPanels, setSolarPanels] = useState([]);
+    const [houses, setHouses] = useState([]);
     const [experiences, setExperiences] = useState([]);
     const [requests, setRequests] = useState([]);
 
@@ -45,6 +47,10 @@ export default function ViewEntities() {
                     data = await fetchSolarPanels();
                     setSolarPanels(data);
                     break;
+                case 'houses':
+                    data = await fetchHouses();
+                    setHouses(data);
+                    break;
                 case 'experiences':
                     data = await fetchExperiences();
                     setExperiences(data);
@@ -67,6 +73,7 @@ export default function ViewEntities() {
         loadData('vehicles');
         loadData('batteries');
         loadData('solarPanels');
+        loadData('houses');
         loadData('experiences');
         loadData('requests');
     }, []);
@@ -79,6 +86,7 @@ export default function ViewEntities() {
                 station: exp => exp.chargingStation?.id === id,
                 battery: exp => exp.battery?.id === id,
                 solarPanel: exp => exp.solarPanel?.id === id,
+                house: exp => exp.house?.id === id,
             };
 
             // Check if the item is associated with an experience
@@ -92,6 +100,7 @@ export default function ViewEntities() {
                 station: { deleteFunc: deleteChargingStation, setFunc: setStations, state: stations },
                 vehicle: { deleteFunc: deleteVehicle, setFunc: setVehicles, state: vehicles },
                 battery: { deleteFunc: deleteBattery, setFunc: setBatteries, state: batteries },
+                house: { deleteFunc: deleteHouse, setFunc: setHouses, state: houses },
                 solarPanel: { deleteFunc: deleteSolarPanel, setFunc: setSolarPanels, state: solarPanels },
                 experience: { deleteFunc: deleteExperience, setFunc: setExperiences, state: experiences },
                 request: { deleteFunc: deleteRequest, setFunc: setRequests, state: requests },
@@ -144,6 +153,11 @@ export default function ViewEntities() {
                     onClick={() => setSelectedTable('solarPanels')}
                     className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l mx-2">
                     Solar Panels
+                </button>
+                <button
+                    onClick={() => setSelectedTable('houses')}
+                    className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l mx-2">
+                    Houses
                 </button>
                 <button
                     onClick={() => setSelectedTable('experiences')}
@@ -221,6 +235,7 @@ export default function ViewEntities() {
                             <tr>
                                 <th className="px-4 py-2">#</th>
                                 <th className="px-4 py-2">Id</th>
+                                <th className="px-4 py-2">Registration</th>
                                 <th className="px-4 py-2">Brand</th>
                                 <th className="px-4 py-2">Model</th>
                                 <th className="px-4 py-2">Port Location</th>
@@ -238,6 +253,7 @@ export default function ViewEntities() {
                                     <tr key={vehicle.id}>
                                         <td className="border px-4 py-2">{index + 1}</td>
                                         <td className="border px-4 py-2">{vehicle.id}</td>
+                                        <td className="border px-4 py-2">{vehicle.registration}</td>
                                         <td className="border px-4 py-2">{vehicle.brand}</td>
                                         <td className="border px-4 py-2">{vehicle.model}</td>
                                         <td className="border px-4 py-2">{vehicle.portLocation}</td>
@@ -387,6 +403,67 @@ export default function ViewEntities() {
                 </div>
             )}
 
+            {selectedTable === 'houses' && (
+                <div className="container mx-auto table-vehicles">
+                    <table className="table-auto">
+                        <thead>
+                            <tr>
+                                <th className="px-4 py-2">#</th>
+                                <th className="px-4 py-2">Door Number</th>
+                                <th className="px-4 py-2">Connector Type</th>
+                                <th className="px-4 py-2">HasSolarPanel</th>
+                                <th className="px-4 py-2">Min Charging Power</th>
+                                <th className="px-4 py-2">Max Charging Power</th>
+                                <th className="px-4 py-2">Energy Stored</th>
+                                <th className="px-4 py-2">Solar Panels</th>
+                                <th className="px-4 py-2">Latitude</th>
+                                <th className="px-4 py-2">Longitude</th>
+                                <th className="px-4 py-2">X</th>
+                                <th className="px-4 py-2">X</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {houses.length > 0 ? (
+                                houses.map((house, index) => (
+                                    <tr key={house.id}>
+                                        <td className="border px-4 py-2">{index + 1}</td>
+                                        <td className="border px-4 py-2">{house.doorNumber}</td>
+                                        <td className="border px-4 py-2">{house.connectorType}</td>
+                                        <td className="border px-4 py-2">
+                                            {house.hasSolarPanel ? "Active" : "Inactive"}
+                                        </td>
+                                        <td className="border px-4 py-2">{house.minChargingPower}</td>
+                                        <td className="border px-4 py-2">{house.maxChargingPower}</td>
+                                        <td className="border px-4 py-2">{house.energyStored}</td>
+                                        <td className="border px-4 py-2">{house.solarPanels}</td>
+                                        <td className="border px-4 py-2">{house.latitude}</td>
+                                        <td className="border px-4 py-2">{house.longitude}</td>
+                                        <td className="border px-4 py-2">
+                                            <button
+                                                className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button"
+                                                onClick={() => handleUpdate(house.id, 'house')}>
+                                                Update
+                                            </button>
+                                        </td>
+                                        <td className="border px-4 py-2">
+                                            <button
+                                                className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button"
+                                                onClick={() => handleDelete(house.id, 'house')}>
+                                                Delete
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))
+                            ) : (
+                                <tr>
+                                    <td colSpan="9" className="border px-4 py-2 text-center">No houses available</td>
+                                </tr>
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+
             {selectedTable === 'experiences' && (
                 <div className="container mx-auto table-vehicles">
                     <table className="table-auto">
@@ -451,6 +528,7 @@ export default function ViewEntities() {
                                 <th className="px-4 py-2">Distance</th>
                                 <th className="px-4 py-2">Battery</th>
                                 <th className="px-4 py-2">Vehicle</th>
+                                <th className="px-4 py-2">Request Date</th>
                                 <th className="px-4 py-2">X</th>
                             </tr>
                         </thead>
@@ -468,12 +546,23 @@ export default function ViewEntities() {
                                             {request.vehicle ? request.vehicle.brand : 'N/A'}
                                         </td>
                                         <td className="border px-4 py-2">
+                                            {new Date(request.requestTime).toLocaleString('en-GB', {
+                                                day: '2-digit',
+                                                month: '2-digit',
+                                                year: 'numeric',
+                                                hour: '2-digit',
+                                                minute: '2-digit',
+                                                hour12: false,
+                                            })}
+                                        </td>
+                                        <td className="border px-4 py-2">
                                             <button
                                                 className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button"
                                                 onClick={() => handleDelete(request.id, 'request')}>
                                                 Delete
                                             </button>
                                         </td>
+
                                     </tr>
                                 ))
                             ) : (

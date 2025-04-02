@@ -63,18 +63,13 @@ export const fetchSolarEnergyData = async (solarPanels, latestRequest) => {
                 minute: "2-digit",
             });
 
-            const energyPercentage = predictSolarEnergy(
-                latestRequest
-                    ? new Date(latestRequest.requestTime).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
-                    : currentTime,
-                sunriseTime,
-                sunsetTime
-            );
+            const reqDate = latestRequest?.requestTime ? new Date(latestRequest.requestTime).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : currentTime;
+            const energyPercentage = predictSolarEnergy(reqDate, sunriseTime, sunsetTime);
 
             updatedSolarPanelEnergy.push({ id: element.id, energyPercentage });
 
         } catch (error) {
-            console.error(`❌ Error fetching energy data for solar panel ${element.id}:`, error);
+            console.error(`Error fetching energy data for solar panel ${element.id}:`, error);
         }
     }
 

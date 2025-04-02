@@ -4,7 +4,7 @@ import '../../styles/forms/VehicleForm.css';
 export default function VehicleForm({ vehicle, updateVehicle }) {
 
 
-    const { brand, model, portLocation, batteryCapacity, thermalSystem, connectorType, chargingBehavior, longitude, latitude } = vehicle;
+    const { brand, registration, model, portLocation, batteryCapacity, thermalSystem, connectorType, chargingBehavior, longitude, latitude } = vehicle;
 
     const handleChangeVehicle = (e) => {
         const { name, value } = e.target;
@@ -27,6 +27,19 @@ export default function VehicleForm({ vehicle, updateVehicle }) {
                     name="brand"
                     onChange={handleChangeVehicle}
                     value={brand}
+                />
+            </div>
+
+            <div className="mb-4">
+                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="registration">
+                    Registration
+                </label>
+                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                    type="text"
+                    placeholder="Registration"
+                    name="registration"
+                    onChange={handleChangeVehicle}
+                    value={registration}
                 />
             </div>
 

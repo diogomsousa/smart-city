@@ -1,22 +1,31 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import * as d3 from 'd3';
-import { haversineDistance, getLinkColor, fetchSolarEnergyData } from '../../utils/graph/graphUtils';
+import { haversineDistance, getLinkColor } from '../../utils/graph/graphUtils';
 import graphRender from '../../utils/graph/graphRender';
+import { fetchSolarEnergyData } from '../../utils/graph/graphUtils';
 
 const useForceGraph = ({
-    svgRef, dimensions, stations, vehicles, batteries, solarPanels,
-    experiences, solarPanelEnergy, latestRequest, latestExperience,
+    svgRef, dimensions, stations, vehicles, batteries, solarPanels, houses,
+    experiences, latestRequest, latestExperience,
     flagRequest, selectedFeedback, onNodeClick, onLinkClick
 }) => {
+
+    const [solarPanelEnergy, setSolarPanelEnergy] = useState([]);
+
+    useEffect(() => {
+        const initializeSolarEnergyData = async () => {
+            if (solarPanels.length > 0) {
+                const energyData = await fetchSolarEnergyData(solarPanels, latestRequest);
+                setSolarPanelEnergy(energyData);
+            }
+        };
+
+        initializeSolarEnergyData();
+    }, [solarPanels, latestRequest]);
+
     useEffect(() => {
         const { width, height } = dimensions;
-        const svg = d3.select(svgRef.current)
-            .attr('width', width)
-            .attr('height', height);
-
-        let nodes = [];
-        let filteredStations = [];
-        let filteredSolarPanels = [];
+        const svg = d3.select(svgRef.current).attr('width', width).attr('height', height);
 
         let targetVehicle = null;
         let targetBattery = null;
@@ -36,13 +45,18 @@ const useForceGraph = ({
                     targetBattery = batteries.find(battery => battery.id === Number(latestRequest.battery));
                 }
             }
+
+
         }
 
-
-        fetchSolarEnergyData(solarPanels, latestRequest);
+        let nodes = [];
 
         let filteredVehicles = [];
+        let filteredBatteries = [];
+        let filteredStations = [];
+        let filteredSolarPanels = [];
 
+        //** NODES ** */
         if (targetVehicle) {
             filteredStations = stations.filter(station => {
                 const dist = haversineDistance(
@@ -63,8 +77,7 @@ const useForceGraph = ({
                     id: `station_${station.id}`,
                     type: 'station',
                     color: 'red',
-                    label: `${station.locationType}`,
-                    originalRadius: 10,
+                    label: `${station.locationType}`
                 })),
                 {
                     ...targetVehicle,
@@ -76,7 +89,6 @@ const useForceGraph = ({
             ];
 
         } else if (targetBattery) {
-
             filteredSolarPanels = solarPanels.filter(solarPanel => {
                 const dist = haversineDistance(
                     Number(targetBattery.latitude),
@@ -87,19 +99,20 @@ const useForceGraph = ({
                 return (dist <= latestRequest.distance && targetBattery.minVoltage >= solarPanel.minVoltage && targetBattery.maxVoltage <= solarPanel.maxVoltage);
             });
 
+            filteredBatteries = batteries.filter(battery => battery.id == Number(targetBattery.id));
+
             // nodes for batteries and solarPanels
             nodes = [
                 ...filteredSolarPanels.map(solarPanel => {
                     const energyData = solarPanelEnergy.find(e => e.id === solarPanel.id);
-                    const solarPercentage = `${energyData.energyPercentage}%`;
+                    const solarPercentage = energyData ? `${energyData.energyPercentage}%` : "N/A";
 
                     return {
                         ...solarPanel,
                         id: `solarPanel_${solarPanel.id}`,
                         type: 'solarPanel',
                         color: 'orange',
-                        label: `${solarPanel.modelNumber} (${solarPercentage})`,
-                        originalRadius: 10,
+                        label: `${solarPanel.modelNumber} (${solarPercentage})`
                     };
                 }),
                 {
@@ -118,7 +131,6 @@ const useForceGraph = ({
                     type: 'station',
                     color: 'red',
                     label: `${station.locationType}`,
-                    originalRadius: 10,
                 })),
                 ...vehicles.map(vehicle => ({
                     ...vehicle,
@@ -134,18 +146,21 @@ const useForceGraph = ({
                     color: 'green',
                     label: `${battery.modelNumber}`
                 })),
-                ...solarPanels.map(solarPanel => {
-                    const energyData = solarPanelEnergy.find(e => e.id === solarPanel.id);
-                    const solarPercentage = energyData ? `${energyData.energyPercentage}%` : "N/A";
+                ...solarPanels.map(solarPanel => ({
+                    ...solarPanel,
+                    id: `solarPanel_${solarPanel.id}`,
+                    type: 'solarPanel',
+                    color: 'orange',
+                    label: `${solarPanel.modelNumber}`
 
-                    return {
-                        ...solarPanel,
-                        id: `solarPanel_${solarPanel.id}`,
-                        type: 'solarPanel',
-                        color: 'orange',
-                        label: `${solarPanel.modelNumber} (${solarPercentage})`
-                    };
-                }),
+                })),
+                ...houses.map(house => ({
+                    ...house,
+                    id: `house_${house.id}`,
+                    type: 'house',
+                    color: 'purple',
+                    label: `${house.doorNumber}`
+                }))
             ];
         }
 
@@ -153,7 +168,7 @@ const useForceGraph = ({
         let relatedExperiences = [];
         let linkColor;
 
-
+        //** LINKS ** */
         if (targetVehicle != null) {
             filteredVehicles.forEach(vehicle => {
                 filteredStations.forEach(station => {
@@ -183,8 +198,8 @@ const useForceGraph = ({
                 });
             });
         } else if (targetBattery != null) {
-            batteries.forEach(battery => {
-                solarPanels.forEach(solarPanel => {
+            filteredBatteries.forEach(battery => {
+                filteredSolarPanels.forEach(solarPanel => {
                     if (battery.minVoltage >= solarPanel.minVoltage && battery.maxVoltage <= solarPanel.maxVoltage) {
                         relatedExperiences = experiences.filter(exp =>
                             exp.battery?.id === battery.id && exp.solarPanel?.id === solarPanel.id
@@ -211,79 +226,125 @@ const useForceGraph = ({
             })
         } else {
             vehicles.forEach(vehicle => {
-                stations.forEach(station => {
-                    if (vehicle.connectorType.toLowerCase() === station.connectorType.toLowerCase()) {
-                        relatedExperiences = experiences.filter(exp =>
+                const vehicleConnector = vehicle.connectorType.toLowerCase();
+
+                houses
+                    .filter(house => house.connectorType.toLowerCase() === vehicleConnector)
+                    .forEach(house => {
+                        const relatedExperiences = experiences.filter(exp =>
+                            exp.vehicle?.id === vehicle.id && exp.house?.id === house.id
+                        );
+
+                        const dist = haversineDistance(
+                            Number(vehicle.latitude), Number(vehicle.longitude),
+                            Number(house.latitude), Number(house.longitude)
+                        );
+
+                        links.push({
+                            source: `vehicle_${vehicle.id}`,
+                            target: `house_${house.id}`,
+                            color: getLinkColor(relatedExperiences),
+                            distance: dist.toFixed(2)
+                        });
+                    });
+            });
+
+            vehicles.forEach(vehicle => {
+                const vehicleConnector = vehicle.connectorType.toLowerCase();
+
+                stations
+                    .filter(station => station.connectorType.toLowerCase() === vehicleConnector)
+                    .forEach(station => {
+                        const relatedExperiences = experiences.filter(exp =>
                             exp.vehicle?.id === vehicle.id && exp.chargingStation?.id === station.id
                         );
 
-                        linkColor = getLinkColor(relatedExperiences);
-
-                        // Calculate the distance
                         const dist = haversineDistance(
-                            Number(vehicle.latitude),
-                            Number(vehicle.longitude),
-                            Number(station.latitude),
-                            Number(station.longitude)
+                            Number(vehicle.latitude), Number(vehicle.longitude),
+                            Number(station.latitude), Number(station.longitude)
                         );
 
                         links.push({
                             source: `vehicle_${vehicle.id}`,
                             target: `station_${station.id}`,
-                            color: linkColor,
-                            distance: dist.toFixed(2) // Store distance with 2 decimal places
+                            color: getLinkColor(relatedExperiences),
+                            distance: dist.toFixed(2)
+                        });
+                    });
+            });
+
+
+            stations.forEach(station => {
+                batteries
+                    .filter(battery =>
+                        station.minPowerRange >= battery.minPowerRange &&
+                        station.maxPowerRange <= battery.maxPowerRange
+                    )
+                    .forEach(battery => {
+                        const batteryToStationExperiences = experiences.filter(exp =>
+                            exp.battery?.id === battery.id && exp.chargingStation?.id === station.id
+                        );
+
+                        const distBS = haversineDistance(
+                            Number(battery.latitude), Number(battery.longitude),
+                            Number(station.latitude), Number(station.longitude)
+                        );
+
+                        links.push({
+                            source: `station_${station.id}`,
+                            target: `battery_${battery.id}`,
+                            color: getLinkColor(batteryToStationExperiences),
+                            distance: distBS.toFixed(2)
+                        });
+
+                        // 🔗 Battery ↔ Solar Panel
+                        solarPanels
+                            .filter(solarPanel =>
+                                battery.minVoltage >= solarPanel.minVoltage &&
+                                battery.maxVoltage <= solarPanel.maxVoltage
+                            )
+                            .forEach(solarPanel => {
+                                const relatedExperiences = experiences.filter(exp =>
+                                    exp.battery?.id === battery.id && exp.solarPanel?.id === solarPanel.id
+                                );
+
+                                const distSP = haversineDistance(
+                                    Number(battery.latitude), Number(battery.longitude),
+                                    Number(solarPanel.latitude), Number(solarPanel.longitude)
+                                );
+
+                                links.push({
+                                    source: `battery_${battery.id}`,
+                                    target: `solarPanel_${solarPanel.id}`,
+                                    color: getLinkColor(relatedExperiences),
+                                    distance: distSP.toFixed(2)
+                                });
+                            });
+                    });
+            });
+
+            houses.forEach(house => {
+                house.solarPanelList.forEach(panelRef => {
+                    const solarPanelId = panelRef?.id || panelRef;
+                    const solarPanel = solarPanels.find(sp => sp.id === solarPanelId);
+
+                    if (solarPanel) {
+                        const relatedExperiences = experiences.filter(exp =>
+                            exp.house?.id === house.id && exp.solarPanel?.id === solarPanel.id
+                        );
+
+                        const dist = haversineDistance(
+                            Number(house.latitude), Number(house.longitude),
+                            Number(solarPanel.latitude), Number(solarPanel.longitude)
+                        );
+
+                        links.push({
+                            source: `house_${house.id}`,
+                            target: `solarPanel_${solarPanel.id}`,
+                            color: getLinkColor(relatedExperiences),
+                            distance: dist.toFixed(2)
                         });
                     }
-
-                    batteries.forEach(battery => {
-                        if (station.minPowerRange >= battery.minPowerRange && station.maxPowerRange <= battery.maxPowerRange) {
-                            relatedExperiences = experiences.filter(exp =>
-                                exp.battery?.id === battery.id && exp.chargingStation?.id === station.id
-                            );
-
-                            linkColor = getLinkColor(relatedExperiences);
-
-                            // Calculate the distance
-                            const dist = haversineDistance(
-                                Number(battery.latitude),
-                                Number(battery.longitude),
-                                Number(station.latitude),
-                                Number(station.longitude)
-                            );
-
-                            links.push({
-                                source: `station_${station.id}`,
-                                target: `battery_${battery.id}`,
-                                color: linkColor,
-                                distance: dist.toFixed(2) // Store distance with 2 decimal places
-                            });
-
-                            solarPanels.forEach(solarPanel => {
-                                if (battery.minVoltage >= solarPanel.minVoltage && battery.maxVoltage <= solarPanel.maxVoltage) {
-                                    relatedExperiences = experiences.filter(exp =>
-                                        exp.solarPanel?.id === solarPanel.id && exp.battery?.id === battery.id
-                                    );
-
-                                    linkColor = getLinkColor(relatedExperiences);
-
-                                    // Calculate the distance
-                                    const dist = haversineDistance(
-                                        Number(solarPanel.latitude),
-                                        Number(solarPanel.longitude),
-                                        Number(battery.latitude),
-                                        Number(battery.longitude)
-                                    );
-
-                                    links.push({
-                                        source: `battery_${battery.id}`,
-                                        target: `solarPanel_${solarPanel.id}`,
-                                        color: linkColor,
-                                        distance: dist.toFixed(2) // Store distance with 2 decimal places
-                                    });
-                                }
-                            });
-                        }
-                    });
                 });
             });
         }
@@ -300,9 +361,7 @@ const useForceGraph = ({
             }
         });
 
-        console.log(filteredLinks);
-
-        graphRender(svg, nodes, filteredLinks, width, height, onNodeClick, onLinkClick);
+        graphRender(svg, nodes, filteredLinks, width, height, onNodeClick, onLinkClick, targetBattery, targetVehicle);
 
         return () => svg.selectAll('*').remove();
 

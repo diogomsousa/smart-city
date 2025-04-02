@@ -1,7 +1,7 @@
 import * as d3 from 'd3';
 
-const graphRender = (svg, nodes, filteredLinks, width, height, onNodeClick, onLinkClick) => {
-    svg.selectAll('*').remove();  // Clear existing SVG elements before rendering
+const graphRender = (svg, nodes, filteredLinks, width, height, onNodeClick, onLinkClick, targetBattery, targetVehicle) => {
+    //svg.selectAll('*').remove();  // Clear existing SVG elements before rendering
 
     // Initialize the D3 force simulation
     const simulation = d3.forceSimulation(nodes)
@@ -27,7 +27,7 @@ const graphRender = (svg, nodes, filteredLinks, width, height, onNodeClick, onLi
         .enter()
         .append('circle')
         .attr('class', 'node')
-        .attr('r', d => d.type === 'station' ? d.originalRadius : 12)
+        .attr('r', d => 10)
         .style('fill', d => d.color)
         .call(d3.drag()
             .on('start', dragStarted)
@@ -48,13 +48,19 @@ const graphRender = (svg, nodes, filteredLinks, width, height, onNodeClick, onLi
         .text(d => d.label);
 
     // Add distance labels to filteredLinks
-    const distanceLabel = svg.selectAll('.distance-label')
-        .data(filteredLinks)
-        .enter()
-        .append('text')
-        .attr('class', 'distance-label')
-        .style('font-size', '10px')
-        .text(d => `${d.distance} km`);
+    let distanceLabel;
+    if (targetVehicle || targetBattery) {
+        // console.log('Target battery: ', targetBattery);
+        // console.log('Target vehicle: ', targetVehicle);
+        // console.log('Filtered Links: ', filteredLinks);
+        distanceLabel = svg.selectAll('.distance-label')
+            .data(filteredLinks)
+            .enter()
+            .append('text')
+            .attr('class', 'distance-label')
+            .style('font-size', '10px')
+            .text(d => `${d.distance} km`);
+    }
 
     // Attach tooltips to nodes
     node.append('title')
@@ -73,9 +79,12 @@ const graphRender = (svg, nodes, filteredLinks, width, height, onNodeClick, onLi
         label.attr('x', d => d.x)
             .attr('y', d => d.y);
 
-        distanceLabel.attr('x', d => (d.source.x + d.target.x) / 2)
-            .attr('y', d => (d.source.y + d.target.y) / 2)
-            .attr('dy', -10);
+        if (distanceLabel) {
+            distanceLabel.attr('x', d => (d.source.x + d.target.x) / 2)
+                .attr('y', d => (d.source.y + d.target.y) / 2)
+                .attr('dy', -10);
+        }
+
     });
 
     // Drag event handlers

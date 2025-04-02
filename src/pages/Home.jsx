@@ -23,7 +23,6 @@ const Home = () => {
     const [refresh, setRefresh] = useState(false);
     const [latestRequest, setLatestRequest] = useState(null);
     const [latestExperience, setLatestExperience] = useState([]);
-    const [selectedRequest, setSelectedRequest] = useState(null);
     const [flagRequest, setFlagRequest] = useState(false);
 
     const navigate = useNavigate();
@@ -54,12 +53,12 @@ const Home = () => {
     const handleRefresh = () => setRefresh((prev) => !prev);
 
     const handleRequestCardClick = (req) => {
-        setSelectedRequest(req);
+        setLatestRequest(req);
         setFlagRequest(true);
     };
 
     return (
-        <div className="App">
+        <div className="App relative">
             <div className="sidebar">
                 <div className="checkbox-container">
                     <label className="feedback-title text-gray-800 font-bold text-base mb-4">Filter By Feedback</label>
@@ -76,24 +75,29 @@ const Home = () => {
                             </div>
                         ))}
                     </div>
+                </div>
 
-                    <div className="filter-card">
-                        <div className="button-sidebar-container">
-                            <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l" onClick={() => navigate("/modify-entity", { state: { flagFormType: "create" } })}>
-                                Add Entity
-                            </button>
-                            <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l" onClick={() => navigate("/view-entities")}>
-                                View Entities
-                            </button>
-                            <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l" onClick={() => setIsExperienceModalOpen(true)}>
-                                Experience
-                            </button>
-                            <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l" onClick={() => setIsRequestModalOpen(true)}>
-                                Request
-                            </button>
-                        </div>
+                <div className="filter-card"></div>
+
+                <div className="filter-card">
+                    <div className="button-sidebar-container">
+                        <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l" onClick={() => navigate("/modify-entity", { state: { flagFormType: "create" } })}>
+                            Add Entity
+                        </button>
+                        <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l" onClick={() => navigate("/view-entities")}>
+                            View Entities
+                        </button>
+                        <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l" onClick={() => setIsExperienceModalOpen(true)}>
+                            Experience
+                        </button>
+                        <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l" onClick={() => setIsRequestModalOpen(true)}>
+                            Request
+                        </button>
                     </div>
                 </div>
+
+
+
                 <div className="requests-container">
                     <h3 className="requests-title text-gray-800 font-bold text-base mb-4">Requests</h3>
                     <div className="requests-section">
@@ -104,12 +108,29 @@ const Home = () => {
                                     {req.vehicle && <p className="text-sm text-gray-600">Vehicle: {req.vehicle.brand} {req.vehicle.model}</p>}
                                     {req.battery && <p className="text-sm text-gray-600">Battery: {req.battery.modelNumber}</p>}
                                     <p className="text-sm text-gray-600">Distance: {req.distance} km</p>
+                                    <p className="text-sm text-gray-600">
+                                        Date: {new Date(req.requestTime).toLocaleString('en-GB', {
+                                            day: '2-digit',
+                                            month: '2-digit',
+                                            year: 'numeric',
+                                            hour: '2-digit',
+                                            minute: '2-digit',
+                                            hour12: false,
+                                        })}
+                                    </p>
                                 </div>
                             ))}
                         </div>
                     </div>
                 </div>
             </div>
+
+            {latestRequest && (
+                <button onClick={() => setLatestRequest(null)}
+                    className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l home-back-button">
+                    Back
+                </button>
+            )}
 
             <div className="graph-container">
                 <ForceGraph
@@ -118,7 +139,7 @@ const Home = () => {
                     selectedFeedback={selectedFeedback}
                     onNodeClick={handleNodeClick}
                     onLinkClick={handleLinkClick}
-                    latestRequest={selectedRequest || latestRequest}
+                    latestRequest={latestRequest}
                     latestExperience={latestExperience}
                     flagRequest={flagRequest}
                 />
