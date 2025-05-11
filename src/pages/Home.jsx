@@ -22,8 +22,9 @@ const Home = () => {
     const [showSidebar, setShowSidebar] = useState(true);
     const [refresh, setRefresh] = useState(false);
     const [latestRequest, setLatestRequest] = useState(null);
-    const [latestExperience, setLatestExperience] = useState([]);
     const [flagRequest, setFlagRequest] = useState(false);
+
+    const [graphRefreshKey, setGraphRefreshKey] = useState(0);
 
     const navigate = useNavigate();
 
@@ -46,8 +47,10 @@ const Home = () => {
     };
 
     const handleLinkClick = (linkData) => {
-        setSelectedLink({ source: linkData.source, target: linkData.target });
-        setShowSidebar(true);
+        if (linkData.source.type !== 'house' && linkData.target.type !== 'house') {
+            setSelectedLink({ source: linkData.source, target: linkData.target });
+            setShowSidebar(true);
+        }
     };
 
     const handleRefresh = () => setRefresh((prev) => !prev);
@@ -55,6 +58,10 @@ const Home = () => {
     const handleRequestCardClick = (req) => {
         setLatestRequest(req);
         setFlagRequest(true);
+    };
+
+    const refreshGraph = () => {
+        setGraphRefreshKey(prev => prev + 1);
     };
 
     return (
@@ -140,8 +147,8 @@ const Home = () => {
                     onNodeClick={handleNodeClick}
                     onLinkClick={handleLinkClick}
                     latestRequest={latestRequest}
-                    latestExperience={latestExperience}
                     flagRequest={flagRequest}
+                    refreshKey={graphRefreshKey}
                 />
             </div>
 
@@ -151,7 +158,7 @@ const Home = () => {
 
             <RequestModal isOpen={isRequestModalOpen} closeRequestModal={() => setIsRequestModalOpen(false)} vehicles={vehicles} batteries={batteries} latestRequest={setLatestRequest} onPostSuccess={handleRefresh} selectedNode={selectedNode} />
 
-            <ExperienceModal isOpen={isExperienceModalOpen} closeExperienceModal={() => setIsExperienceModalOpen(false)} vehicles={vehicles} batteries={batteries} chargingStations={chargingStations} solarPanels={solarPanels} latestExperience={setLatestExperience} />
+            <ExperienceModal isOpen={isExperienceModalOpen} closeExperienceModal={() => setIsExperienceModalOpen(false)} vehicles={vehicles} batteries={batteries} chargingStations={chargingStations} solarPanels={solarPanels} onPostSuccess={refreshGraph} />
 
             <Routes>
                 <Route path="/modify-entity" element={<ModifyEntity />} />

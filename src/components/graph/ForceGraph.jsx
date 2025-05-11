@@ -4,10 +4,10 @@ import useDataFetchGraph from '../../hooks/graph/useDataFetchGraph';
 import useResizeHandler from '../../hooks/graph/useResizeHandler';
 
 
-const ForceGraph = ({ selectedFeedback, onNodeClick, onLinkClick, latestRequest, latestExperience, flagRequest }) => {
+const ForceGraph = ({ selectedFeedback, onNodeClick, onLinkClick, latestRequest, flagRequest, refreshKey }) => {
     const svgRef = useRef();
 
-    const { stations, vehicles, batteries, solarPanels, houses, experiences } = useDataFetchGraph(latestRequest);
+    const { stations, vehicles, batteries, solarPanels, houses, experiences } = useDataFetchGraph(refreshKey, latestRequest);
 
     const dimensions = useResizeHandler();
 
@@ -23,7 +23,6 @@ const ForceGraph = ({ selectedFeedback, onNodeClick, onLinkClick, latestRequest,
         houses,
         experiences,
         latestRequest,
-        latestExperience,
         flagRequest,
         selectedFeedback,
         onNodeClick,

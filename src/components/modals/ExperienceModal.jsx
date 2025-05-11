@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import '../../styles/modals/ExperienceModal.css';
 import { postExperience } from "../../services/experiences";
 
-export default function ExperienceModal({ isOpen, closeExperienceModal, vehicles, batteries, chargingStations, solarPanels, latestExperience }) {
+export default function ExperienceModal({ isOpen, closeExperienceModal, vehicles, batteries, chargingStations, solarPanels, onPostSuccess }) {
     if (!isOpen) return null;
 
     const [selectedVehicle, setSelectedVehicle] = useState(null);
@@ -52,9 +52,12 @@ export default function ExperienceModal({ isOpen, closeExperienceModal, vehicles
                 };
             }
 
-            latestExperience(experienceToPost);
             await postExperience(experienceToPost);
             closeExperienceModal();
+
+            if (onPostSuccess) {
+                onPostSuccess();
+            }
 
         } catch (error) {
             throw new Error(`Error posting experience: ${error.message}`);
@@ -151,7 +154,7 @@ export default function ExperienceModal({ isOpen, closeExperienceModal, vehicles
                                     onChange={handleChange}>
                                     <option value="">Select a charging station</option>
                                     {chargingStations
-                                        .filter((c) => selectedVehicle ? selectedVehicle.connectorType.toLowerCase() === c.connectorType.toLowerCase() : true)
+                                        .filter((c) => selectedVehicle ? c.connectorTypeList.some((type) => type.toLowerCase() === selectedVehicle.connectorType.toLowerCase()) : true)
                                         .map((c) => (
                                             <option key={c.id} value={c.id}>
                                                 {c.locationType} ({c.zipCode})

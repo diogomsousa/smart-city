@@ -1,7 +1,7 @@
 import React from 'react';
 import '../../styles/sidebars/LinkSidebar.css';
 
-const LinkSidebar = ({ selectedLink, handleBackClick, vehicles, chargingStations, batteries, solarPanels, experiences }) => {
+const LinkSidebar = ({ selectedLink, setShowSidebar, vehicles, chargingStations, batteries, solarPanels, experiences }) => {
     const renderSidebarContent = () => {
         if (selectedLink && selectedLink.source && selectedLink.target) {
             const { source, target } = selectedLink;
@@ -108,7 +108,7 @@ const LinkSidebar = ({ selectedLink, handleBackClick, vehicles, chargingStations
             <div className="link-sidebar">
                 {/* Back Button */}
                 <button
-                    onClick={handleBackClick}
+                    onClick={() => setShowSidebar(false)}
                     className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l"
                 >
                     Back

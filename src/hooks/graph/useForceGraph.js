@@ -6,7 +6,7 @@ import { fetchSolarEnergyData } from '../../utils/graph/graphUtils';
 
 const useForceGraph = ({
     svgRef, dimensions, stations, vehicles, batteries, solarPanels, houses,
-    experiences, latestRequest, latestExperience,
+    experiences, latestRequest,
     flagRequest, selectedFeedback, onNodeClick, onLinkClick
 }) => {
 
@@ -52,6 +52,7 @@ const useForceGraph = ({
         let nodes = [];
 
         let filteredVehicles = [];
+        let filteredHouses = [];
         let filteredBatteries = [];
         let filteredStations = [];
         let filteredSolarPanels = [];
@@ -65,7 +66,31 @@ const useForceGraph = ({
                     Number(station.latitude),
                     Number(station.longitude)
                 );
-                return (dist <= latestRequest.distance && station.connectorType.toLowerCase() === targetVehicle.connectorType.toLowerCase());
+
+                const connType = station.connectorTypeList;
+                for (let index = 0; index < connType.length; index++) {
+                    const element = connType[index];
+                    return (dist <= latestRequest.distance && element.toLowerCase() === targetVehicle.connectorType.toLowerCase());
+
+                }
+            });
+
+
+            houses.forEach(house => {
+                const dist = haversineDistance(
+                    Number(targetVehicle.latitude),
+                    Number(targetVehicle.longitude),
+                    Number(house.latitude),
+                    Number(house.longitude)
+                );
+                if (house.authorizedVehicleList.length > 0) {
+                    house.authorizedVehicleList.forEach(element => {
+                        if (dist <= latestRequest.distance
+                            && element.registration.toLowerCase() === targetVehicle.registration.toLowerCase()) {
+                            filteredHouses.push(house);
+                        }
+                    });
+                }
             });
 
             filteredVehicles = vehicles.filter(vehicle => vehicle.id == Number(targetVehicle.id));
@@ -78,6 +103,13 @@ const useForceGraph = ({
                     type: 'station',
                     color: 'red',
                     label: `${station.locationType}`
+                })),
+                ...filteredHouses.map(house => ({
+                    ...house,
+                    id: `house_${house.id}`,
+                    type: 'house',
+                    color: 'purple',
+                    label: `${house.doorNumber}`
                 })),
                 {
                     ...targetVehicle,
@@ -172,29 +204,60 @@ const useForceGraph = ({
         if (targetVehicle != null) {
             filteredVehicles.forEach(vehicle => {
                 filteredStations.forEach(station => {
+                    station.connectorTypeList.forEach(connectorType => {
+                        if (vehicle.connectorType.toLowerCase() === connectorType.toLowerCase()) {
+                            relatedExperiences = experiences.filter(exp =>
+                                exp.vehicle?.id === vehicle.id && exp.chargingStation?.id === station.id
+                            );
 
-                    if (vehicle.connectorType.toLowerCase() === station.connectorType.toLowerCase()) {
-                        relatedExperiences = experiences.filter(exp =>
-                            exp.vehicle?.id === vehicle.id && exp.chargingStation?.id === station.id
-                        );
+                            linkColor = getLinkColor(relatedExperiences);
 
-                        linkColor = getLinkColor(relatedExperiences);
+                            // Calculate the distance
+                            const dist = haversineDistance(
+                                Number(vehicle.latitude),
+                                Number(vehicle.longitude),
+                                Number(station.latitude),
+                                Number(station.longitude)
+                            );
 
-                        // Calculate the distance
-                        const dist = haversineDistance(
-                            Number(vehicle.latitude),
-                            Number(vehicle.longitude),
-                            Number(station.latitude),
-                            Number(station.longitude)
-                        );
+                            links.push({
+                                source: `vehicle_${targetVehicle.id}`,
+                                target: `station_${station.id}`,
+                                color: linkColor,
+                                distance: dist.toFixed(2)
+                            });
+                        }
+                    });
+                });
 
-                        links.push({
-                            source: `vehicle_${targetVehicle.id}`,
-                            target: `station_${station.id}`,
-                            color: linkColor,
-                            distance: dist.toFixed(2)
-                        });
-                    }
+                filteredHouses.forEach(house => {
+                    house.authorizedVehicleList.forEach(vehicleRef => {
+                        const vehicleId = vehicleRef?.id || vehicleRef;
+                        const currentVehicle = filteredVehicles.find(v => v.id === vehicleId);
+
+                        if (currentVehicle) {
+                            relatedExperiences = experiences.filter(exp =>
+                                exp.vehicle?.id === vehicle.id && exp.house?.id === house.id
+                            );
+
+                            linkColor = getLinkColor(relatedExperiences);
+
+                            // Calculate the distance
+                            const dist = haversineDistance(
+                                Number(vehicle.latitude),
+                                Number(vehicle.longitude),
+                                Number(house.latitude),
+                                Number(house.longitude)
+                            );
+
+                            links.push({
+                                source: `vehicle_${vehicle.id}`,
+                                target: `house_${house.id}`,
+                                color: linkColor,
+                                distance: dist.toFixed(2)
+                            });
+                        }
+                    })
                 });
             });
         } else if (targetBattery != null) {
@@ -226,53 +289,53 @@ const useForceGraph = ({
             })
         } else {
             vehicles.forEach(vehicle => {
-                const vehicleConnector = vehicle.connectorType.toLowerCase();
+                houses.forEach(house => {
+                    house.authorizedVehicleList.forEach(vehicleRef => {
+                        const vehicleId = vehicleRef?.id || vehicleRef;
+                        const currentVehicle = vehicles.find(v => v.id === vehicleId);
 
-                houses
-                    .filter(house => house.connectorType.toLowerCase() === vehicleConnector)
-                    .forEach(house => {
-                        const relatedExperiences = experiences.filter(exp =>
-                            exp.vehicle?.id === vehicle.id && exp.house?.id === house.id
-                        );
+                        if (currentVehicle) {
+                            const relatedExperiences = experiences.filter(exp =>
+                                exp.vehicle?.id === currentVehicle.id && exp.house?.id === house.id
+                            );
 
-                        const dist = haversineDistance(
-                            Number(vehicle.latitude), Number(vehicle.longitude),
-                            Number(house.latitude), Number(house.longitude)
-                        );
+                            const dist = haversineDistance(
+                                Number(currentVehicle.latitude), Number(currentVehicle.longitude),
+                                Number(house.latitude), Number(house.longitude)
+                            );
 
-                        links.push({
-                            source: `vehicle_${vehicle.id}`,
-                            target: `house_${house.id}`,
-                            color: getLinkColor(relatedExperiences),
-                            distance: dist.toFixed(2)
-                        });
+                            links.push({
+                                source: `vehicle_${currentVehicle.id}`,
+                                target: `house_${house.id}`,
+                                color: getLinkColor(relatedExperiences),
+                                distance: dist.toFixed(2)
+                            });
+                        }
                     });
-            });
+                });
 
-            vehicles.forEach(vehicle => {
-                const vehicleConnector = vehicle.connectorType.toLowerCase();
+                stations.forEach(station => {
+                    station.connectorTypeList.forEach(connectorType => {
+                        if (vehicle.connectorType.toLowerCase() === connectorType.toLowerCase()) {
+                            const relatedExperiences = experiences.filter(exp =>
+                                exp.vehicle?.id === vehicle.id && exp.chargingStation?.id === station.id
+                            );
 
-                stations
-                    .filter(station => station.connectorType.toLowerCase() === vehicleConnector)
-                    .forEach(station => {
-                        const relatedExperiences = experiences.filter(exp =>
-                            exp.vehicle?.id === vehicle.id && exp.chargingStation?.id === station.id
-                        );
+                            const dist = haversineDistance(
+                                Number(vehicle.latitude), Number(vehicle.longitude),
+                                Number(station.latitude), Number(station.longitude)
+                            );
 
-                        const dist = haversineDistance(
-                            Number(vehicle.latitude), Number(vehicle.longitude),
-                            Number(station.latitude), Number(station.longitude)
-                        );
-
-                        links.push({
-                            source: `vehicle_${vehicle.id}`,
-                            target: `station_${station.id}`,
-                            color: getLinkColor(relatedExperiences),
-                            distance: dist.toFixed(2)
-                        });
+                            links.push({
+                                source: `vehicle_${vehicle.id}`,
+                                target: `station_${station.id}`,
+                                color: getLinkColor(relatedExperiences),
+                                distance: dist.toFixed(2)
+                            });
+                        }
                     });
+                });
             });
-
 
             stations.forEach(station => {
                 batteries
@@ -297,7 +360,6 @@ const useForceGraph = ({
                             distance: distBS.toFixed(2)
                         });
 
-                        // 🔗 Battery ↔ Solar Panel
                         solarPanels
                             .filter(solarPanel =>
                                 battery.minVoltage >= solarPanel.minVoltage &&
@@ -365,7 +427,7 @@ const useForceGraph = ({
 
         return () => svg.selectAll('*').remove();
 
-    }, [stations, vehicles, experiences, selectedFeedback, onNodeClick, onLinkClick, dimensions, latestRequest, latestExperience, flagRequest]);
+    }, [stations, vehicles, experiences, selectedFeedback, onNodeClick, onLinkClick, dimensions, latestRequest, flagRequest]);
 };
 
 export default useForceGraph;

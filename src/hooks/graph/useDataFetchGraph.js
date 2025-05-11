@@ -6,7 +6,7 @@ import { fetchSolarPanels } from '../../services/solarPanels';
 import { fetchExperiences } from '../../services/experiences';
 import { fetchHouses } from '../../services/houses';
 
-const useDataFetchGraph = () => {
+const useDataFetchGraph = (refreshKey, latestRequest) => {
     const [stations, setStations] = useState([]);
     const [vehicles, setVehicles] = useState([]);
     const [batteries, setBatteries] = useState([]);
@@ -37,7 +37,7 @@ const useDataFetchGraph = () => {
             }
         };
         loadData();
-    }, []);
+    }, [refreshKey, latestRequest]);
 
 
 

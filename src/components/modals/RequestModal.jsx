@@ -129,7 +129,7 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
                                     {vehicles.length > 0 &&
                                         vehicles.map((v) => (
                                             <option key={v.id} value={v.id}>
-                                                {v.brand} {v.model}
+                                                {v.brand} {v.model} ({v.registration})
                                             </option>
                                         ))}
                                 </select>

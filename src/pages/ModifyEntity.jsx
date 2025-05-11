@@ -25,6 +25,9 @@ export default function ModifyEntity() {
     const [filter, setFilter] = useState(entityType || 'vehicle'); //Default as 'vehicle'
 
     const [selectedPanels, setSelectedPanels] = useState([]);
+    const [selectedVehicles, setSelectedVehicles] = useState([]);
+    const [selectedHouseConnectorTypes, setSelectedHouseConnectorTypes] = useState([]);
+    const [selectedChargingStationConnectorTypes, setSelectedChargingStationConnectorTypes] = useState([]);
 
     const [chargingStation, setChargingStation] = useState({
         locationType: "",
@@ -35,8 +38,9 @@ export default function ModifyEntity() {
         energyDelivered: 120,
         minPowerRange: 500,
         maxPowerRange: 700,
-        connectorType: "",
+        connectorTypeList: [],
         paymentModel: "",
+        status: true,
         longitude: 0,
         latitude: 0
     });
@@ -83,10 +87,12 @@ export default function ModifyEntity() {
 
     const [house, setHouse] = useState({
         doorNumber: "",
-        connectorType: "",
+        connectorTypeList: [],
+        hasVehicles: true,
         hasSolarPanel: true,
         minChargingPower: 500,
         maxChargingPower: 1500,
+        authorizedVehicleList: [],
         solarPanelList: [],
         energyStored: 0,
         longitude: 0,
@@ -121,16 +127,22 @@ export default function ModifyEntity() {
 
     // Update functions for each entity
     const updateVehicle = (updatedVehicle) => setVehicle(updatedVehicle);
-    const updateChargingStation = (updatedChargingStation) => setChargingStation(updatedChargingStation);
     const updateBattery = (updatedBattery) => setBattery(updatedBattery);
     const updateSolarPanel = (updatedSolarPanel) => setSolarPanel(updatedSolarPanel);
     const updateHouse = (updatedHouse) => {
         setHouse({
             ...updatedHouse,
             solarPanelList: selectedPanels,
+            authorizedVehicleList: selectedVehicles,
+            connectorTypeList: selectedHouseConnectorTypes
         });
     };
-
+    const updateChargingStation = (updatedChargingStation) => {
+        setChargingStation({
+            ...updatedChargingStation,
+            connectorTypeList: selectedChargingStationConnectorTypes
+        });
+    };
 
     const validateForm = (entity) => {
         switch (entity) {
@@ -138,7 +150,7 @@ export default function ModifyEntity() {
                 return vehicle.registration && vehicle.brand && vehicle.model && vehicle.portLocation && vehicle.connectorType && vehicle.thermalSystem && vehicle.chargingBehavior;
             case 'chargingStation':
                 return chargingStation.locationType && chargingStation.zipCode && chargingStation.city && chargingStation.chargingStandard && chargingStation.voltageSupported
-                    && chargingStation.energyDelivered && chargingStation.minPowerRange && chargingStation.maxPowerRange && chargingStation.connectorType && chargingStation.paymentModel
+                    && chargingStation.energyDelivered && chargingStation.minPowerRange && chargingStation.maxPowerRange && chargingStation.connectorTypeList && chargingStation.paymentModel
                     && chargingStation.longitude && chargingStation.latitude;
             case 'battery':
                 return battery.modelNumber && battery.storageCapacity && battery.stateOfCharge && battery.minVoltage && battery.maxVoltage && battery.minPowerRange && battery.maxPowerRange
@@ -147,7 +159,8 @@ export default function ModifyEntity() {
                 return solarPanel.modelNumber && solarPanel.generationCapacity && solarPanel.minVoltage && solarPanel.maxVoltage && solarPanel.conversionEfficiency && solarPanel.status
                     && solarPanel.longitude && solarPanel.latitude;
             case 'house':
-                return house.doorNumber && house.connectorType && house.hasSolarPanel && house.minChargingPower && house.maxChargingPower && house.solarPanelList && house.energyStored && house.latitude && house.longitude;
+                return house.doorNumber && house.connectorTypeList && house.hasSolarPanel && house.minChargingPower && house.maxChargingPower && house.authorizedVehicleList
+                    && house.solarPanelList && house.energyStored && house.latitude && house.longitude;
             default:
                 return false;
         }
@@ -157,12 +170,32 @@ export default function ModifyEntity() {
         e.preventDefault();
 
         if (filter === 'house') {
-            house.solarPanelList = selectedPanels;
+            house.solarPanelList = [];
+            selectedPanels.forEach(element => {
+                house.solarPanelList.push(element);
+            });
+
+            house.authorizedVehicleList = [];
+            selectedVehicles.forEach(element => {
+                house.authorizedVehicleList.push(element);
+            });
+
+            house.connectorTypeList = [];
+            console.log(selectedHouseConnectorTypes);
+            for (let index = 0; index < selectedHouseConnectorTypes.length; index++) {
+                house.connectorTypeList.push(selectedHouseConnectorTypes[index].name)
+            }
         }
 
-        console.log(house.solarPanelList);
+        if (filter === 'chargingStation') {
+            chargingStation.connectorTypeList = [];
+            for (let index = 0; index < selectedChargingStationConnectorTypes.length; index++) {
+                chargingStation.connectorTypeList.push(selectedChargingStationConnectorTypes[index].name)
+            }
+        }
 
         //Check if form is valid
+        console.log(filter);
         if (!validateForm(filter)) {
             alert("Please fill out all fields before submitting.");
             return;
@@ -185,6 +218,7 @@ export default function ModifyEntity() {
                         await putSolarPanel(solarPanel.id, solarPanel);
                         break;
                     case 'house':
+                        console.log(house);
                         await putHouse(house.id, house);
                         break;
                     default:
@@ -215,7 +249,8 @@ export default function ModifyEntity() {
             }
 
         } catch (error) {
-            alert("There was an error submitting the form. Please try again.");
+            console.log(chargingStation);
+            console.error("There was an error submiting the form!");
         }
 
         navigate('/');
@@ -223,19 +258,19 @@ export default function ModifyEntity() {
 
     const renderForm = () => {
 
-        console.log(filter);
         switch (filter) {
             case "vehicle":
                 return <VehicleForm vehicle={vehicle} updateVehicle={updateVehicle} />;
             case "chargingStation":
-                return <ChargingStationForm chargingStation={chargingStation} updateChargingStation={updateChargingStation} />;
+                return <ChargingStationForm chargingStation={chargingStation} updateChargingStation={updateChargingStation}
+                    selectedConnectorTypes={selectedChargingStationConnectorTypes} setSelectedConnectorTypes={setSelectedChargingStationConnectorTypes} />;
             case "battery":
                 return <BatteryForm battery={battery} updateBattery={updateBattery} />;
             case "solarPanel":
                 return <SolarPanelForm solarPanel={solarPanel} updateSolarPanel={updateSolarPanel} />;
             case "house":
-                return <HouseForm house={house} updateHouse={updateHouse} selectedPanels={selectedPanels} setSelectedPanels={setSelectedPanels} />
-
+                return <HouseForm house={house} updateHouse={updateHouse} selectedPanels={selectedPanels} setSelectedPanels={setSelectedPanels}
+                    selectedVehicles={selectedVehicles} setSelectedVehicles={setSelectedVehicles} selectedConnectorTypes={selectedHouseConnectorTypes} setSelectedConnectorTypes={setSelectedHouseConnectorTypes} />
             default:
                 return null;
         }

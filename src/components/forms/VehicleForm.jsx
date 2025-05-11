@@ -1,10 +1,27 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import '../../styles/forms/VehicleForm.css';
+import { fetchConnectorTypes } from '../../services/connectorTypes';
 
 export default function VehicleForm({ vehicle, updateVehicle }) {
 
 
     const { brand, registration, model, portLocation, batteryCapacity, thermalSystem, connectorType, chargingBehavior, longitude, latitude } = vehicle;
+
+    const [connectorTypeList, setConnectorTypeList] = useState([]);
+
+    useEffect(() => {
+        const getCurrentData = async () => {
+            const currentConnectorTypes = (await fetchConnectorTypes()).map((type, index) => ({
+                id: index,
+                name: type,
+            }));
+
+            setConnectorTypeList(currentConnectorTypes);
+        };
+
+        getCurrentData();
+    }, []);
+
 
     const handleChangeVehicle = (e) => {
         const { name, value } = e.target;
@@ -96,16 +113,24 @@ export default function VehicleForm({ vehicle, updateVehicle }) {
             </div>
 
             <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="connectorType">
+                <label htmlFor="vehicle" className="block text-gray-700 text-sm font-bold mb-2">
                     Connector Type
                 </label>
-                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    type="text"
-                    placeholder="Connector Type"
+                <select
+                    id="connectorType"
                     name="connectorType"
-                    onChange={handleChangeVehicle}
+                    className="shadow border border-gray-300 rounded w-full py-2 px-3 text-gray-700"
                     value={connectorType}
-                />
+                    onChange={handleChangeVehicle}>
+                    <option value="" disabled>Select a Connector Type</option>
+                    {connectorTypeList.length > 0 &&
+                        connectorTypeList.map((c) => (
+                            <option key={c.id} value={c.name}>
+                                {c.name}
+                            </option>
+                        ))}
+                </select>
+
             </div>
 
             <div className="mb-4">
