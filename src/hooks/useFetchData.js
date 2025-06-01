@@ -5,6 +5,7 @@ import { fetchBatteries } from "../services/batteries";
 import { fetchSolarPanels } from "../services/solarPanels";
 import { fetchExperiences } from "../services/experiences";
 import { fetchRequests } from "../services/requests";
+import { fetchHouses } from "../services/houses";
 
 
 const useFetchData = (refresh) => {
@@ -13,6 +14,7 @@ const useFetchData = (refresh) => {
         batteries: [],
         solarPanels: [],
         chargingStations: [],
+        houses: [],
         experiences: [],
         requests: [],
     });
@@ -25,6 +27,7 @@ const useFetchData = (refresh) => {
                     batteries: await fetchBatteries(),
                     solarPanels: await fetchSolarPanels(),
                     chargingStations: await fetchChargingStations(),
+                    houses: await fetchHouses(),
                     experiences: await fetchExperiences(),
                     requests: await fetchRequests(),
                 });

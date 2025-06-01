@@ -10,6 +10,11 @@ export const postRequest = async (request) => {
     return response.data;
 };
 
+export const putRequest = async (id, request) => {
+    const response = await apiClient.put(`/request/${id}`, request);
+    return response.data;
+}
+
 export const deleteRequest = async (id) => {
     await apiClient.delete(`/request/${id}`);
 };

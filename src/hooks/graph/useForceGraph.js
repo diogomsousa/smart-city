@@ -3,11 +3,11 @@ import * as d3 from 'd3';
 import { haversineDistance, getLinkColor } from '../../utils/graph/graphUtils';
 import graphRender from '../../utils/graph/graphRender';
 import { fetchSolarEnergyData } from '../../utils/graph/graphUtils';
+import { putRequest } from "../../services/requests";
 
 const useForceGraph = ({
     svgRef, dimensions, stations, vehicles, batteries, solarPanels, houses,
-    experiences, latestRequest,
-    flagRequest, selectedFeedback, onNodeClick, onLinkClick
+    experiences, latestRequest, selectedFeedback, onNodeClick, onLinkClick
 }) => {
 
     const [solarPanelEnergy, setSolarPanelEnergy] = useState([]);
@@ -27,134 +27,144 @@ const useForceGraph = ({
         const { width, height } = dimensions;
         const svg = d3.select(svgRef.current).attr('width', width).attr('height', height);
 
-        let targetVehicle = null;
-        let targetBattery = null;
+        let reqVehicle = null;
+        let reqBattery = null;
 
-
-        if (latestRequest) {
-            if (flagRequest) {
-                if (latestRequest.vehicle) {
-                    targetVehicle = vehicles.find(vehicle => vehicle.id === Number(latestRequest.vehicle.id));
-                } else if (latestRequest.battery) {
-                    targetBattery = batteries.find(battery => battery.id === Number(latestRequest.battery.id));
-                }
-            } else {
-                if (latestRequest.vehicle) {
-                    targetVehicle = vehicles.find(vehicle => vehicle.id === Number(latestRequest.vehicle));
-                } else if (latestRequest.battery) {
-                    targetBattery = batteries.find(battery => battery.id === Number(latestRequest.battery));
-                }
-            }
-
-
-        }
 
         let nodes = [];
+        let links = [];
 
-        let filteredVehicles = [];
-        let filteredHouses = [];
-        let filteredBatteries = [];
-        let filteredStations = [];
-        let filteredSolarPanels = [];
 
-        //** NODES ** */
-        if (targetVehicle) {
-            filteredStations = stations.filter(station => {
-                const dist = haversineDistance(
-                    Number(targetVehicle.latitude),
-                    Number(targetVehicle.longitude),
-                    Number(station.latitude),
-                    Number(station.longitude)
-                );
+        console.log(latestRequest);
 
-                const connType = station.connectorTypeList;
-                for (let index = 0; index < connType.length; index++) {
-                    const element = connType[index];
-                    return (dist <= latestRequest.distance && element.toLowerCase() === targetVehicle.connectorType.toLowerCase());
 
-                }
+        if (latestRequest != null && latestRequest.vehicle != null) {
+
+            reqVehicle = latestRequest.vehicle;
+            nodes.push({
+                ...reqVehicle,
+                id: `vehicle_${reqVehicle.id}`,
+                type: 'vehicle',
+                color: 'blue',
+                label: `${reqVehicle.brand} ${reqVehicle.model}`
             });
 
-
-            houses.forEach(house => {
-                const dist = haversineDistance(
-                    Number(targetVehicle.latitude),
-                    Number(targetVehicle.longitude),
-                    Number(house.latitude),
-                    Number(house.longitude)
-                );
-                if (house.authorizedVehicleList.length > 0) {
-                    house.authorizedVehicleList.forEach(element => {
-                        if (dist <= latestRequest.distance
-                            && element.registration.toLowerCase() === targetVehicle.registration.toLowerCase()) {
-                            filteredHouses.push(house);
-                        }
+            if (latestRequest.targetChargingStation != null) {
+                latestRequest.targetChargingStation.forEach(station => {
+                    nodes.push({
+                        ...station,
+                        id: `station_${station.id}`,
+                        type: 'station',
+                        color: 'red',
+                        label: `${station.locationType}`,
                     });
-                }
+                });
+            }
+
+            if (latestRequest.targetHouse != null) {
+                latestRequest.targetHouse.forEach(house => {
+                    nodes.push({
+                        ...house,
+                        id: `house_${house.id}`,
+                        type: 'house',
+                        color: 'purple',
+                        label: `${house.doorNumber}`
+                    });
+                });
+            }
+
+            latestRequest.targetHouse.forEach(house => {
+                house.authorizedVehicleList.forEach(vehicleRef => {
+                    const vehicleId = vehicleRef?.id || vehicleRef;
+                    const currentVehicle = vehicles.find(v => v.id === vehicleId);
+
+                    if (currentVehicle) {
+                        const relatedExperiences = experiences.filter(exp =>
+                            exp.vehicle?.id === currentVehicle.id && exp.house?.id === house.id
+                        );
+
+                        const dist = haversineDistance(
+                            Number(currentVehicle.latitude), Number(currentVehicle.longitude),
+                            Number(house.latitude), Number(house.longitude)
+                        );
+
+                        links.push({
+                            source: `vehicle_${currentVehicle.id}`,
+                            target: `house_${house.id}`,
+                            color: getLinkColor(relatedExperiences),
+                            distance: dist.toFixed(2)
+                        });
+                    }
+                });
             });
 
-            filteredVehicles = vehicles.filter(vehicle => vehicle.id == Number(targetVehicle.id));
+            latestRequest.targetChargingStation.forEach(station => {
+                station.connectorTypeList.forEach(connectorType => {
+                    if (reqVehicle.connectorType.toLowerCase() === connectorType.toLowerCase()) {
+                        const relatedExperiences = experiences.filter(exp =>
+                            exp.vehicle?.id === reqVehicle.id && exp.chargingStation?.id === station.id
+                        );
 
-            // nodes for vehicles and stations
-            nodes = [
-                ...filteredStations.map(station => ({
-                    ...station,
-                    id: `station_${station.id}`,
-                    type: 'station',
-                    color: 'red',
-                    label: `${station.locationType}`
-                })),
-                ...filteredHouses.map(house => ({
-                    ...house,
-                    id: `house_${house.id}`,
-                    type: 'house',
-                    color: 'purple',
-                    label: `${house.doorNumber}`
-                })),
-                {
-                    ...targetVehicle,
-                    id: `vehicle_${targetVehicle.id}`,
-                    type: 'vehicle',
-                    color: 'blue',
-                    label: `${targetVehicle.brand} ${targetVehicle.model}`
-                }
-            ];
+                        const dist = haversineDistance(
+                            Number(reqVehicle.latitude), Number(reqVehicle.longitude),
+                            Number(station.latitude), Number(station.longitude)
+                        );
 
-        } else if (targetBattery) {
-            filteredSolarPanels = solarPanels.filter(solarPanel => {
-                const dist = haversineDistance(
-                    Number(targetBattery.latitude),
-                    Number(targetBattery.longitude),
-                    Number(solarPanel.latitude),
-                    Number(solarPanel.longitude)
-                );
-                return (dist <= latestRequest.distance && targetBattery.minVoltage >= solarPanel.minVoltage && targetBattery.maxVoltage <= solarPanel.maxVoltage);
+                        links.push({
+                            source: `vehicle_${reqVehicle.id}`,
+                            target: `station_${station.id}`,
+                            color: getLinkColor(relatedExperiences),
+                            distance: dist.toFixed(2)
+                        });
+                    }
+                });
             });
 
-            filteredBatteries = batteries.filter(battery => battery.id == Number(targetBattery.id));
+        } else if (latestRequest != null && latestRequest.battery != null) {
 
-            // nodes for batteries and solarPanels
-            nodes = [
-                ...filteredSolarPanels.map(solarPanel => {
-                    const energyData = solarPanelEnergy.find(e => e.id === solarPanel.id);
-                    const solarPercentage = energyData ? `${energyData.energyPercentage}%` : "N/A";
+            reqBattery = latestRequest.battery;
+            nodes.push({
+                ...reqBattery,
+                id: `battery_${reqBattery.id}`,
+                type: 'battery',
+                color: 'green',
+                label: `${reqBattery.modelNumber}`
+            });
 
-                    return {
+            if (latestRequest.targetSolarPanel != null) {
+                latestRequest.targetSolarPanel.forEach(solarPanel => {
+                    nodes.push({
                         ...solarPanel,
                         id: `solarPanel_${solarPanel.id}`,
                         type: 'solarPanel',
                         color: 'orange',
-                        label: `${solarPanel.modelNumber} (${solarPercentage})`
-                    };
-                }),
-                {
-                    ...targetBattery,
-                    id: `battery_${targetBattery.id}`,
-                    type: 'battery',
-                    color: 'green',
-                    label: `${targetBattery.modelNumber}`
-                }
-            ];
+                        label: `${solarPanel.modelNumber}`
+                    });
+                });
+            }
+
+            latestRequest.targetSolarPanel
+                .filter(solarPanel =>
+                    reqBattery.minVoltage >= solarPanel.minVoltage &&
+                    reqBattery.maxVoltage <= solarPanel.maxVoltage
+                )
+                .forEach(solarPanel => {
+                    const relatedExperiences = experiences.filter(exp =>
+                        exp.battery?.id === reqBattery.id && exp.solarPanel?.id === solarPanel.id
+                    );
+
+                    const distSP = haversineDistance(
+                        Number(reqBattery.latitude), Number(reqBattery.longitude),
+                        Number(solarPanel.latitude), Number(solarPanel.longitude)
+                    );
+
+                    links.push({
+                        source: `battery_${reqBattery.id}`,
+                        target: `solarPanel_${solarPanel.id}`,
+                        color: getLinkColor(relatedExperiences),
+                        distance: distSP.toFixed(2)
+                    });
+                });
         } else {
             nodes = [
                 ...stations.map(station => ({
@@ -194,100 +204,8 @@ const useForceGraph = ({
                     label: `${house.doorNumber}`
                 }))
             ];
-        }
 
-        let links = [];
-        let relatedExperiences = [];
-        let linkColor;
 
-        //** LINKS ** */
-        if (targetVehicle != null) {
-            filteredVehicles.forEach(vehicle => {
-                filteredStations.forEach(station => {
-                    station.connectorTypeList.forEach(connectorType => {
-                        if (vehicle.connectorType.toLowerCase() === connectorType.toLowerCase()) {
-                            relatedExperiences = experiences.filter(exp =>
-                                exp.vehicle?.id === vehicle.id && exp.chargingStation?.id === station.id
-                            );
-
-                            linkColor = getLinkColor(relatedExperiences);
-
-                            // Calculate the distance
-                            const dist = haversineDistance(
-                                Number(vehicle.latitude),
-                                Number(vehicle.longitude),
-                                Number(station.latitude),
-                                Number(station.longitude)
-                            );
-
-                            links.push({
-                                source: `vehicle_${targetVehicle.id}`,
-                                target: `station_${station.id}`,
-                                color: linkColor,
-                                distance: dist.toFixed(2)
-                            });
-                        }
-                    });
-                });
-
-                filteredHouses.forEach(house => {
-                    house.authorizedVehicleList.forEach(vehicleRef => {
-                        const vehicleId = vehicleRef?.id || vehicleRef;
-                        const currentVehicle = filteredVehicles.find(v => v.id === vehicleId);
-
-                        if (currentVehicle) {
-                            relatedExperiences = experiences.filter(exp =>
-                                exp.vehicle?.id === vehicle.id && exp.house?.id === house.id
-                            );
-
-                            linkColor = getLinkColor(relatedExperiences);
-
-                            // Calculate the distance
-                            const dist = haversineDistance(
-                                Number(vehicle.latitude),
-                                Number(vehicle.longitude),
-                                Number(house.latitude),
-                                Number(house.longitude)
-                            );
-
-                            links.push({
-                                source: `vehicle_${vehicle.id}`,
-                                target: `house_${house.id}`,
-                                color: linkColor,
-                                distance: dist.toFixed(2)
-                            });
-                        }
-                    })
-                });
-            });
-        } else if (targetBattery != null) {
-            filteredBatteries.forEach(battery => {
-                filteredSolarPanels.forEach(solarPanel => {
-                    if (battery.minVoltage >= solarPanel.minVoltage && battery.maxVoltage <= solarPanel.maxVoltage) {
-                        relatedExperiences = experiences.filter(exp =>
-                            exp.battery?.id === battery.id && exp.solarPanel?.id === solarPanel.id
-                        );
-
-                        linkColor = getLinkColor(relatedExperiences);
-
-                        // Calculate the distance
-                        const dist = haversineDistance(
-                            Number(battery.latitude),
-                            Number(battery.longitude),
-                            Number(solarPanel.latitude),
-                            Number(solarPanel.longitude)
-                        );
-
-                        links.push({
-                            source: `battery_${targetBattery.id}`,
-                            target: `solarPanel_${solarPanel.id}`,
-                            color: linkColor,
-                            distance: dist.toFixed(2)
-                        });
-                    }
-                })
-            })
-        } else {
             vehicles.forEach(vehicle => {
                 houses.forEach(house => {
                     house.authorizedVehicleList.forEach(vehicleRef => {
@@ -411,23 +329,24 @@ const useForceGraph = ({
             });
         }
 
-        const filteredLinks = links.filter(link => {
-            if (selectedFeedback.positive && selectedFeedback.negative) {
-                return true;
-            } else if (selectedFeedback.positive) {
-                return link.color === 'green';
-            } else if (selectedFeedback.negative) {
-                return link.color === 'red';
-            } else {
-                return true;
-            }
-        });
 
-        graphRender(svg, nodes, filteredLinks, width, height, onNodeClick, onLinkClick, targetBattery, targetVehicle);
+        // const filteredLinks = links.filter(link => {
+        //     if (selectedFeedback.positive && selectedFeedback.negative) {
+        //         return true;
+        //     } else if (selectedFeedback.positive) {
+        //         return link.color === 'green';
+        //     } else if (selectedFeedback.negative) {
+        //         return link.color === 'red';
+        //     } else {
+        //         return true;
+        //     }
+        // });
+
+        graphRender(svg, nodes, links, width, height, onNodeClick, onLinkClick, reqBattery, reqVehicle);
 
         return () => svg.selectAll('*').remove();
 
-    }, [stations, vehicles, experiences, selectedFeedback, onNodeClick, onLinkClick, dimensions, latestRequest, flagRequest]);
+    }, [stations, vehicles, experiences, selectedFeedback, onNodeClick, onLinkClick, dimensions, latestRequest]);
 };
 
 export default useForceGraph;

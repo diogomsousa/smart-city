@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import '../../styles/modals/RequestModal.css';
 import { postRequest } from "../../services/requests";
+import { haversineDistance } from '../../utils/graph/graphUtils';
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 
 
-const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batteries, onPostSuccess, selectedNode }) => {
+const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batteries, houses, solarPanels, chargingStations, onPostSuccess, selectedNode }) => {
     if (!isOpen) return null;
 
     const [filter, setFilter] = useState('vehicle'); // Initialize with default filter
@@ -16,24 +17,30 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
         battery: null,
         distance: 50,
         requestTime: new Date(),
+        targetChargingStation: null,
+        targetHouse: null,
+        targetSolarPanel: null
     });
 
     useEffect(() => {
-
         if (selectedNode) {
             const nodeTypeId = Number(selectedNode.id.split("_")[1]);
-            setRequest(prevRequest => {
-                const updatedRequest = {
-                    ...prevRequest,
-                    entityType: selectedNode.type,
-                    vehicle: selectedNode.type === "vehicle" ? { id: nodeTypeId } : null,
-                    battery: selectedNode.type === "battery" ? { id: nodeTypeId } : null,
-                };
-                return updatedRequest;
-            });
-            setFilter(selectedNode.type);
+            const entityType = selectedNode.type;
+
+            const newRequest = {
+                requestType: 'charging',
+                entityType,
+                vehicle: entityType === "vehicle" ? { id: nodeTypeId } : null,
+                battery: entityType === "battery" ? { id: nodeTypeId } : null,
+                distance: 50,
+                requestTime: new Date()
+            };
+
+            setRequest(newRequest);
+            setFilter(entityType);
         }
     }, [selectedNode]);
+
 
 
 
@@ -45,8 +52,17 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
 
     const handleChange = (e) => {
         const { name, value } = e.target;
-        setRequest((prevRequest) => ({ ...prevRequest, [name]: value }));
+
+        if (name === "vehicle" || name === "battery") {
+            setRequest((prevRequest) => ({
+                ...prevRequest,
+                [name]: { id: Number(value) },
+            }));
+        } else {
+            setRequest((prevRequest) => ({ ...prevRequest, [name]: value }));
+        }
     };
+
 
     const handleDateChange = (date) => setRequest((prevRequest) => ({ ...prevRequest, requestTime: date }));
 
@@ -58,13 +74,88 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
+
+            let filteredStations = [];
+            let filteredHouses = [];
+            let filteredSolarPanels = [];
+            let requestVehicle;
+            let requestBattery;
+
+            if (request.entityType === "vehicle") {
+
+                requestVehicle = vehicles.find(vehicle => vehicle.id === Number(request.vehicle.id));
+
+                console.log('chargingStations: ', chargingStations);
+                filteredStations = chargingStations.filter(station => {
+                    const dist = haversineDistance(
+                        Number(requestVehicle.latitude),
+                        Number(requestVehicle.longitude),
+                        Number(station.latitude),
+                        Number(station.longitude)
+                    );
+
+                    const connType = station.connectorTypeList;
+                    const matchesConnector = connType.some(element => element.toLowerCase() === requestVehicle.connectorType.toLowerCase());
+
+                    return dist <= request.distance && matchesConnector;
+                });
+
+                console.log('filteredStations: ', filteredStations);
+
+                houses.forEach(house => {
+                    const dist = haversineDistance(
+                        Number(requestVehicle.latitude),
+                        Number(requestVehicle.longitude),
+                        Number(house.latitude),
+                        Number(house.longitude)
+                    );
+                    if (house.authorizedVehicleList.length > 0) {
+                        house.authorizedVehicleList.forEach(element => {
+                            if (dist <= request.distance && element.registration.toLowerCase() === requestVehicle.registration.toLowerCase()) {
+                                filteredHouses.push(house);
+                            }
+                        });
+                    }
+                });
+
+
+
+                request.vehicle = requestVehicle;
+
+                request.targetChargingStation = filteredStations;
+                request.targetHouse = filteredHouses;
+
+            } else if (request.entityType === "battery") {
+
+                requestBattery = batteries.find(battery => battery.id === Number(request.battery.id));
+                filteredSolarPanels = solarPanels.filter(solarPanel => {
+                    const dist = haversineDistance(
+                        Number(requestBattery.latitude),
+                        Number(requestBattery.longitude),
+                        Number(solarPanel.latitude),
+                        Number(solarPanel.longitude)
+                    );
+                    return (dist <= request.distance && requestBattery.minVoltage >= solarPanel.minVoltage && requestBattery.maxVoltage <= solarPanel.maxVoltage);
+                });
+
+                request.battery = requestBattery;
+
+                request.targetSolarPanel = filteredSolarPanels;
+
+            }
+
+
+
             await postRequest({
-                vehicle: request.entityType === "vehicle" ? { id: request.vehicle } : null,
-                battery: request.entityType === "battery" ? { id: request.battery } : null,
+                vehicle: request.entityType === "vehicle" ? request.vehicle : null,
+                battery: request.entityType === "battery" ? request.battery : null,
                 requestType: request.requestType,
                 distance: request.distance,
                 entityType: request.entityType,
-                requestTime: request.requestTime
+                requestTime: request.requestTime,
+                targetChargingStation: request.targetChargingStation,
+                targetHouse: request.targetHouse,
+                targetSolarPanel: request.targetSolarPanel,
             });
 
             latestRequest(request);

@@ -22,14 +22,13 @@ const Home = () => {
     const [showSidebar, setShowSidebar] = useState(true);
     const [refresh, setRefresh] = useState(false);
     const [latestRequest, setLatestRequest] = useState(null);
-    const [flagRequest, setFlagRequest] = useState(false);
 
     const [graphRefreshKey, setGraphRefreshKey] = useState(0);
 
     const navigate = useNavigate();
 
     // Fetch data using custom hook
-    const { vehicles, batteries, solarPanels, chargingStations, experiences, requests } = useFetchData(refresh);
+    const { vehicles, batteries, solarPanels, chargingStations, houses, experiences, requests } = useFetchData(refresh);
 
     const handleFeedbackChange = (event) => {
         const { value, checked } = event.target;
@@ -56,8 +55,8 @@ const Home = () => {
     const handleRefresh = () => setRefresh((prev) => !prev);
 
     const handleRequestCardClick = (req) => {
+        console.log(req);
         setLatestRequest(req);
-        setFlagRequest(true);
     };
 
     const refreshGraph = () => {
@@ -147,7 +146,6 @@ const Home = () => {
                     onNodeClick={handleNodeClick}
                     onLinkClick={handleLinkClick}
                     latestRequest={latestRequest}
-                    flagRequest={flagRequest}
                     refreshKey={graphRefreshKey}
                 />
             </div>
@@ -156,7 +154,7 @@ const Home = () => {
                 <LinkSidebar selectedLink={selectedLink} setShowSidebar={setShowSidebar} vehicles={vehicles} batteries={batteries} solarPanels={solarPanels} chargingStations={chargingStations} experiences={experiences} />
             )}
 
-            <RequestModal isOpen={isRequestModalOpen} closeRequestModal={() => setIsRequestModalOpen(false)} vehicles={vehicles} batteries={batteries} latestRequest={setLatestRequest} onPostSuccess={handleRefresh} selectedNode={selectedNode} />
+            <RequestModal isOpen={isRequestModalOpen} closeRequestModal={() => setIsRequestModalOpen(false)} vehicles={vehicles} batteries={batteries} houses={houses} solarPanels={solarPanels} chargingStations={chargingStations} latestRequest={setLatestRequest} onPostSuccess={handleRefresh} selectedNode={selectedNode} />
 
             <ExperienceModal isOpen={isExperienceModalOpen} closeExperienceModal={() => setIsExperienceModalOpen(false)} vehicles={vehicles} batteries={batteries} chargingStations={chargingStations} solarPanels={solarPanels} onPostSuccess={refreshGraph} />
 
