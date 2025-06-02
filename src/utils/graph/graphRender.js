@@ -3,16 +3,23 @@ import * as d3 from 'd3';
 const graphRender = (svg, nodes, filteredLinks, width, height, onNodeClick, onLinkClick, targetBattery, targetVehicle) => {
     //svg.selectAll('*').remove();  // Clear existing SVG elements before rendering
 
+    const nodeIds = new Set(nodes.map(n => n.id));
+    const cleanedLinks = filteredLinks.filter(link => {
+        const sourceId = typeof link.source === 'object' ? link.source.id : link.source;
+        const targetId = typeof link.target === 'object' ? link.target.id : link.target;
+        return nodeIds.has(sourceId) && nodeIds.has(targetId);
+    });
+
     // Initialize the D3 force simulation
     const simulation = d3.forceSimulation(nodes)
-        .force('link', d3.forceLink(filteredLinks).id(d => d.id).distance(100))
+        .force('link', d3.forceLink(cleanedLinks).id(d => d.id).distance(100))
         .force('charge', d3.forceManyBody().strength(-300))
         .force('center', d3.forceCenter(width / 2, height / 2))
         .force('collision', d3.forceCollide().radius(20));
 
-    // Create filteredLinks (edges)
+    // Create cleanedLinks (edges)
     const link = svg.selectAll('.link')
-        .data(filteredLinks)
+        .data(cleanedLinks)
         .enter()
         .append('line')
         .attr('class', 'link')
@@ -80,8 +87,15 @@ const graphRender = (svg, nodes, filteredLinks, width, height, onNodeClick, onLi
             .attr('y', d => d.y);
 
         if (distanceLabel) {
-            distanceLabel.attr('x', d => (d.source.x + d.target.x) / 2)
-                .attr('y', d => (d.source.y + d.target.y) / 2)
+            distanceLabel
+                .attr('x', d => {
+                    if (!d.source || !d.target || isNaN(d.source.x) || isNaN(d.target.x)) return 0;
+                    return (d.source.x + d.target.x) / 2;
+                })
+                .attr('y', d => {
+                    if (!d.source || !d.target || isNaN(d.source.y) || isNaN(d.target.y)) return 0;
+                    return (d.source.y + d.target.y) / 2;
+                })
                 .attr('dy', -10);
         }
 

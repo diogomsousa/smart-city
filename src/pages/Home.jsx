@@ -25,10 +25,25 @@ const Home = () => {
 
     const [graphRefreshKey, setGraphRefreshKey] = useState(0);
 
-    const navigate = useNavigate();
+    const parseSnapshot = (jsonString) => {
+        try {
+            return JSON.parse(jsonString);
+        } catch (e) {
+            return null;
+        }
+    };
+
 
     // Fetch data using custom hook
     const { vehicles, batteries, solarPanels, chargingStations, houses, experiences, requests } = useFetchData(refresh);
+
+
+    useEffect(() => {
+        refreshGraph();
+    }, [experiences]); // This assumes `experiences` will be updated after a new experience is posted
+
+
+    const navigate = useNavigate();
 
     const handleFeedbackChange = (event) => {
         const { value, checked } = event.target;
@@ -55,9 +70,22 @@ const Home = () => {
     const handleRefresh = () => setRefresh((prev) => !prev);
 
     const handleRequestCardClick = (req) => {
-        console.log(req);
-        setLatestRequest(req);
+        const vehicle = parseSnapshot(req.vehicleSnapshot);
+        const battery = parseSnapshot(req.batterySnapshot);
+        const chargingStations = parseSnapshot(req.targetChargingStationSnapshot);
+        const houses = parseSnapshot(req.targetHouseSnapshot);
+        const solarPanels = parseSnapshot(req.targetSolarPanelSnapshot);
+
+        setLatestRequest({
+            ...req,
+            vehicle,
+            battery,
+            chargingStations,
+            houses,
+            solarPanels,
+        });
     };
+
 
     const refreshGraph = () => {
         setGraphRefreshKey(prev => prev + 1);
@@ -104,31 +132,47 @@ const Home = () => {
 
 
 
-                <div className="requests-container">
-                    <h3 className="requests-title text-gray-800 font-bold text-base mb-4">Requests</h3>
-                    <div className="requests-section">
-                        <div className="requests-cards">
-                            {requests.map((req, index) => (
-                                <div key={index} className="request-card bg-gray-200 p-4 mb-2 rounded" onClick={() => handleRequestCardClick(req)}>
-                                    <p className="text-sm font-medium text-gray-800">Type: {req.entityType}</p>
-                                    {req.vehicle && <p className="text-sm text-gray-600">Vehicle: {req.vehicle.brand} {req.vehicle.model}</p>}
-                                    {req.battery && <p className="text-sm text-gray-600">Battery: {req.battery.modelNumber}</p>}
-                                    <p className="text-sm text-gray-600">Distance: {req.distance} km</p>
-                                    <p className="text-sm text-gray-600">
-                                        Date: {new Date(req.requestTime).toLocaleString('en-GB', {
-                                            day: '2-digit',
-                                            month: '2-digit',
-                                            year: 'numeric',
-                                            hour: '2-digit',
-                                            minute: '2-digit',
-                                            hour12: false,
-                                        })}
-                                    </p>
-                                </div>
-                            ))}
+                {requests.map((req, index) => {
+                    const vehicle = parseSnapshot(req.vehicleSnapshot);
+                    const battery = parseSnapshot(req.batterySnapshot);
+
+                    return (
+                        <div
+                            key={index}
+                            className="request-card bg-gray-200 p-4 mb-2 rounded"
+                            onClick={() => handleRequestCardClick(req)}
+                        >
+                            <p className="text-sm font-medium text-gray-800">Type: {req.entityType}</p>
+
+                            {vehicle && (
+                                <p className="text-sm text-gray-600">
+                                    Vehicle: {vehicle.brand} {vehicle.model}
+                                </p>
+                            )}
+
+                            {battery && (
+                                <p className="text-sm text-gray-600">
+                                    Battery: {battery.modelNumber}
+                                </p>
+                            )}
+
+                            <p className="text-sm text-gray-600">Distance: {req.distance} km</p>
+
+                            <p className="text-sm text-gray-600">
+                                Date:{" "}
+                                {new Date(req.requestTime).toLocaleString("en-GB", {
+                                    day: "2-digit",
+                                    month: "2-digit",
+                                    year: "numeric",
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                    hour12: false,
+                                })}
+                            </p>
                         </div>
-                    </div>
-                </div>
+                    );
+                })}
+
             </div>
 
             {latestRequest && (

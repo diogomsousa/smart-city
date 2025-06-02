@@ -8,6 +8,13 @@ import { fetchRequests } from "../services/requests";
 import { fetchHouses } from "../services/houses";
 
 
+const parseSnapshot = (jsonString) => {
+    try {
+        return JSON.parse(jsonString);
+    } catch (e) {
+        return null;
+    }
+};
 const useFetchData = (refresh) => {
     const [data, setData] = useState({
         vehicles: [],
@@ -22,14 +29,42 @@ const useFetchData = (refresh) => {
     useEffect(() => {
         const fetchData = async () => {
             try {
+                const [
+                    vehicles,
+                    batteries,
+                    solarPanels,
+                    chargingStations,
+                    houses,
+                    experiences,
+                    rawRequests,
+                ] = await Promise.all([
+                    fetchVehicles(),
+                    fetchBatteries(),
+                    fetchSolarPanels(),
+                    fetchChargingStations(),
+                    fetchHouses(),
+                    fetchExperiences(),
+                    fetchRequests(),
+                ]);
+
+                // Enrich requests with parsed snapshots
+                const requests = rawRequests.map((req) => ({
+                    ...req,
+                    vehicle: parseSnapshot(req.vehicleSnapshot),
+                    battery: parseSnapshot(req.batterySnapshot),
+                    targetChargingStation: parseSnapshot(req.targetChargingStationSnapshot),
+                    targetHouse: parseSnapshot(req.targetHouseSnapshot),
+                    targetSolarPanel: parseSnapshot(req.targetSolarPanelSnapshot),
+                }));
+
                 setData({
-                    vehicles: await fetchVehicles(),
-                    batteries: await fetchBatteries(),
-                    solarPanels: await fetchSolarPanels(),
-                    chargingStations: await fetchChargingStations(),
-                    houses: await fetchHouses(),
-                    experiences: await fetchExperiences(),
-                    requests: await fetchRequests(),
+                    vehicles,
+                    batteries,
+                    solarPanels,
+                    chargingStations,
+                    houses,
+                    experiences,
+                    requests,
                 });
             } catch (error) {
                 console.error("Error fetching data:", error);

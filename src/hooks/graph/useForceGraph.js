@@ -12,6 +12,15 @@ const useForceGraph = ({
 
     const [solarPanelEnergy, setSolarPanelEnergy] = useState([]);
 
+    const parseSnapshot = (jsonString) => {
+        try {
+            return JSON.parse(jsonString);
+        } catch (e) {
+            return null;
+        }
+    };
+
+
     useEffect(() => {
         const initializeSolarEnergyData = async () => {
             if (solarPanels.length > 0) {
@@ -27,20 +36,18 @@ const useForceGraph = ({
         const { width, height } = dimensions;
         const svg = d3.select(svgRef.current).attr('width', width).attr('height', height);
 
-        let reqVehicle = null;
-        let reqBattery = null;
-
-
         let nodes = [];
         let links = [];
 
+        const reqVehicle = parseSnapshot(latestRequest?.vehicleSnapshot);
+        const reqBattery = parseSnapshot(latestRequest?.batterySnapshot);
+        const targetStations = parseSnapshot(latestRequest?.targetChargingStationSnapshot) || [];
+        const targetHouses = parseSnapshot(latestRequest?.targetHouseSnapshot) || [];
+        const targetSolarPanels = parseSnapshot(latestRequest?.targetSolarPanelSnapshot) || [];
 
         console.log(latestRequest);
 
-
-        if (latestRequest != null && latestRequest.vehicle != null) {
-
-            reqVehicle = latestRequest.vehicle;
+        if (latestRequest && reqVehicle) {
             nodes.push({
                 ...reqVehicle,
                 id: `vehicle_${reqVehicle.id}`,
@@ -49,32 +56,47 @@ const useForceGraph = ({
                 label: `${reqVehicle.brand} ${reqVehicle.model}`
             });
 
-            if (latestRequest.targetChargingStation != null) {
-                latestRequest.targetChargingStation.forEach(station => {
-                    nodes.push({
-                        ...station,
-                        id: `station_${station.id}`,
-                        type: 'station',
-                        color: 'red',
-                        label: `${station.locationType}`,
-                    });
+            targetStations.forEach(station => {
+                nodes.push({
+                    ...station,
+                    id: `station_${station.id}`,
+                    type: 'station',
+                    color: 'red',
+                    label: `${station.locationType}`,
                 });
-            }
 
-            if (latestRequest.targetHouse != null) {
-                latestRequest.targetHouse.forEach(house => {
-                    nodes.push({
-                        ...house,
-                        id: `house_${house.id}`,
-                        type: 'house',
-                        color: 'purple',
-                        label: `${house.doorNumber}`
-                    });
+                station.connectorTypeList?.forEach(connectorType => {
+                    if (reqVehicle.connectorType.toLowerCase() === connectorType.toLowerCase()) {
+                        const relatedExperiences = experiences.filter(exp =>
+                            exp.vehicle?.id === reqVehicle.id && exp.chargingStation?.id === station.id
+                        );
+
+                        const dist = haversineDistance(
+                            Number(reqVehicle.latitude), Number(reqVehicle.longitude),
+                            Number(station.latitude), Number(station.longitude)
+                        );
+
+                        links.push({
+                            source: `vehicle_${reqVehicle.id}`,
+                            target: `station_${station.id}`,
+                            color: getLinkColor(relatedExperiences),
+                            distance: dist.toFixed(2)
+                        });
+                    }
                 });
-            }
+            });
 
-            latestRequest.targetHouse.forEach(house => {
-                house.authorizedVehicleList.forEach(vehicleRef => {
+
+            targetHouses.forEach(house => {
+                nodes.push({
+                    ...house,
+                    id: `house_${house.id}`,
+                    type: 'house',
+                    color: 'purple',
+                    label: `${house.doorNumber}`
+                });
+
+                house.authorizedVehicleList?.forEach(vehicleRef => {
                     const vehicleId = vehicleRef?.id || vehicleRef;
                     const currentVehicle = vehicles.find(v => v.id === vehicleId);
 
@@ -98,31 +120,7 @@ const useForceGraph = ({
                 });
             });
 
-            latestRequest.targetChargingStation.forEach(station => {
-                station.connectorTypeList.forEach(connectorType => {
-                    if (reqVehicle.connectorType.toLowerCase() === connectorType.toLowerCase()) {
-                        const relatedExperiences = experiences.filter(exp =>
-                            exp.vehicle?.id === reqVehicle.id && exp.chargingStation?.id === station.id
-                        );
-
-                        const dist = haversineDistance(
-                            Number(reqVehicle.latitude), Number(reqVehicle.longitude),
-                            Number(station.latitude), Number(station.longitude)
-                        );
-
-                        links.push({
-                            source: `vehicle_${reqVehicle.id}`,
-                            target: `station_${station.id}`,
-                            color: getLinkColor(relatedExperiences),
-                            distance: dist.toFixed(2)
-                        });
-                    }
-                });
-            });
-
-        } else if (latestRequest != null && latestRequest.battery != null) {
-
-            reqBattery = latestRequest.battery;
+        } else if (latestRequest && reqBattery) {
             nodes.push({
                 ...reqBattery,
                 id: `battery_${reqBattery.id}`,
@@ -131,19 +129,18 @@ const useForceGraph = ({
                 label: `${reqBattery.modelNumber}`
             });
 
-            if (latestRequest.targetSolarPanel != null) {
-                latestRequest.targetSolarPanel.forEach(solarPanel => {
-                    nodes.push({
-                        ...solarPanel,
-                        id: `solarPanel_${solarPanel.id}`,
-                        type: 'solarPanel',
-                        color: 'orange',
-                        label: `${solarPanel.modelNumber}`
-                    });
+            targetSolarPanels.forEach(solarPanel => {
+                nodes.push({
+                    ...solarPanel,
+                    id: `solarPanel_${solarPanel.id}`,
+                    type: 'solarPanel',
+                    color: 'orange',
+                    label: `${solarPanel.modelNumber}`
                 });
-            }
+            });
 
-            latestRequest.targetSolarPanel
+
+            targetSolarPanels
                 .filter(solarPanel =>
                     reqBattery.minVoltage >= solarPanel.minVoltage &&
                     reqBattery.maxVoltage <= solarPanel.maxVoltage
@@ -330,19 +327,30 @@ const useForceGraph = ({
         }
 
 
-        // const filteredLinks = links.filter(link => {
-        //     if (selectedFeedback.positive && selectedFeedback.negative) {
-        //         return true;
-        //     } else if (selectedFeedback.positive) {
-        //         return link.color === 'green';
-        //     } else if (selectedFeedback.negative) {
-        //         return link.color === 'red';
-        //     } else {
-        //         return true;
-        //     }
-        // });
+        const filteredLinks = links.filter(link => {
+            if (selectedFeedback.positive && selectedFeedback.negative) {
+                return link.color === 'green' || link.color === 'red';
+            } else if (selectedFeedback.positive) {
+                return link.color === 'green';
+            } else if (selectedFeedback.negative) {
+                return link.color === 'red';
+            } else {
+                return true;
+            }
+        });
 
-        graphRender(svg, nodes, links, width, height, onNodeClick, onLinkClick, reqBattery, reqVehicle);
+        const nodeIdsInLinks = new Set();
+        filteredLinks.forEach(link => {
+            nodeIdsInLinks.add(link.source);
+            nodeIdsInLinks.add(link.target);
+        });
+
+
+        console.log(nodeIdsInLinks);
+
+        const filteredNodes = nodes.filter(node => nodeIdsInLinks.has(node.id));
+
+        graphRender(svg, filteredNodes, filteredLinks, width, height, onNodeClick, onLinkClick, reqBattery, reqVehicle);
 
         return () => svg.selectAll('*').remove();
 

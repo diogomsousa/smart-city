@@ -17,9 +17,9 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
         battery: null,
         distance: 50,
         requestTime: new Date(),
-        targetChargingStation: null,
-        targetHouse: null,
-        targetSolarPanel: null
+        targetChargingStationSnapshot: null,
+        targetHouseSnapshot: null,
+        targetSolarPanelSnapshot: null
     });
 
     useEffect(() => {
@@ -33,7 +33,8 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
                 vehicle: entityType === "vehicle" ? { id: nodeTypeId } : null,
                 battery: entityType === "battery" ? { id: nodeTypeId } : null,
                 distance: 50,
-                requestTime: new Date()
+                requestTime: new Date(),
+
             };
 
             setRequest(newRequest);
@@ -41,7 +42,13 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
         }
     }, [selectedNode]);
 
-
+    const parseSnapshot = (jsonString) => {
+        try {
+            return JSON.parse(jsonString);
+        } catch (e) {
+            return null;
+        }
+    };
 
 
     const handleFilterChange = (e) => {
@@ -81,7 +88,7 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
             let requestVehicle;
             let requestBattery;
 
-            if (request.entityType === "vehicle") {
+            if (request.entityType === "vehicle" && request.vehicle?.id) {
 
                 requestVehicle = vehicles.find(vehicle => vehicle.id === Number(request.vehicle.id));
 
@@ -102,32 +109,21 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
 
                 console.log('filteredStations: ', filteredStations);
 
-                houses.forEach(house => {
+                filteredHouses = houses.filter(house => {
                     const dist = haversineDistance(
                         Number(requestVehicle.latitude),
                         Number(requestVehicle.longitude),
                         Number(house.latitude),
                         Number(house.longitude)
                     );
-                    if (house.authorizedVehicleList.length > 0) {
-                        house.authorizedVehicleList.forEach(element => {
-                            if (dist <= request.distance && element.registration.toLowerCase() === requestVehicle.registration.toLowerCase()) {
-                                filteredHouses.push(house);
-                            }
-                        });
-                    }
+                    return house.authorizedVehicleList.some(
+                        av => av.registration.toLowerCase() === requestVehicle.registration.toLowerCase()
+                    ) && dist <= request.distance;
                 });
 
+            } else if (request.entityType === "battery" && request.battery?.id) {
 
-
-                request.vehicle = requestVehicle;
-
-                request.targetChargingStation = filteredStations;
-                request.targetHouse = filteredHouses;
-
-            } else if (request.entityType === "battery") {
-
-                requestBattery = batteries.find(battery => battery.id === Number(request.battery.id));
+                requestBattery = batteries.find(b => b.id === Number(request.battery.id));
                 filteredSolarPanels = solarPanels.filter(solarPanel => {
                     const dist = haversineDistance(
                         Number(requestBattery.latitude),
@@ -135,28 +131,52 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
                         Number(solarPanel.latitude),
                         Number(solarPanel.longitude)
                     );
-                    return (dist <= request.distance && requestBattery.minVoltage >= solarPanel.minVoltage && requestBattery.maxVoltage <= solarPanel.maxVoltage);
+                    return (
+                        dist <= request.distance &&
+                        requestBattery.minVoltage >= solarPanel.minVoltage &&
+                        requestBattery.maxVoltage <= solarPanel.maxVoltage
+                    );
                 });
-
-                request.battery = requestBattery;
-
-                request.targetSolarPanel = filteredSolarPanels;
 
             }
 
 
-
-            await postRequest({
-                vehicle: request.entityType === "vehicle" ? request.vehicle : null,
-                battery: request.entityType === "battery" ? request.battery : null,
+            const payload = {
                 requestType: request.requestType,
-                distance: request.distance,
                 entityType: request.entityType,
-                requestTime: request.requestTime,
-                targetChargingStation: request.targetChargingStation,
-                targetHouse: request.targetHouse,
-                targetSolarPanel: request.targetSolarPanel,
+                distance: Number(request.distance),
+                requestTime: request.requestTime.toISOString(),
+
+                vehicleSnapshot: requestVehicle ? JSON.stringify(requestVehicle) : null,
+                batterySnapshot: requestBattery ? JSON.stringify(requestBattery) : null,
+
+                targetChargingStationSnapshot: JSON.stringify(filteredStations),
+                targetHouseSnapshot: JSON.stringify(filteredHouses),
+                targetSolarPanelSnapshot: JSON.stringify(filteredSolarPanels)
+            };
+
+
+            console.log(payload);
+
+
+
+            await postRequest(payload);
+
+            const veh = parseSnapshot(request.vehicleSnapshot);
+            const bat = parseSnapshot(request.batterySnapshot);
+            const chStation = parseSnapshot(request.targetChargingStationSnapshot);
+            const house_ = parseSnapshot(request.targetHouseSnapshot);
+            const solPan = parseSnapshot(request.targetSolarPanelSnapshot);
+
+            setRequest({
+                ...request,
+                veh,
+                bat,
+                chStation,
+                house_,
+                solPan,
             });
+
 
             latestRequest(request);
             onPostSuccess();
