@@ -6,7 +6,7 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 
 
-const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batteries, houses, solarPanels, chargingStations, onPostSuccess, selectedNode }) => {
+const RequestModal = ({ isOpen, closeRequestModal, setLatestRequest, vehicles, batteries, houses, solarPanels, chargingStations, onPostSuccess, selectedNode }) => {
     if (!isOpen) return null;
 
     const [filter, setFilter] = useState('vehicle'); // Initialize with default filter
@@ -162,14 +162,26 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
 
             await postRequest(payload);
 
-            const veh = parseSnapshot(request.vehicleSnapshot);
-            const bat = parseSnapshot(request.batterySnapshot);
-            const chStation = parseSnapshot(request.targetChargingStationSnapshot);
-            const house_ = parseSnapshot(request.targetHouseSnapshot);
-            const solPan = parseSnapshot(request.targetSolarPanelSnapshot);
-
-            setRequest({
+            const updatedRequest = {
                 ...request,
+                vehicleSnapshot: payload.vehicleSnapshot,
+                batterySnapshot: payload.batterySnapshot,
+                targetChargingStationSnapshot: payload.targetChargingStationSnapshot,
+                targetHouseSnapshot: payload.targetHouseSnapshot,
+                targetSolarPanelSnapshot: payload.targetSolarPanelSnapshot,
+            };
+
+            setRequest(updatedRequest);
+
+            const veh = parseSnapshot(payload.vehicleSnapshot);
+            const bat = parseSnapshot(payload.batterySnapshot);
+            const chStation = parseSnapshot(payload.targetChargingStationSnapshot);
+            const house_ = parseSnapshot(payload.targetHouseSnapshot);
+            const solPan = parseSnapshot(payload.targetSolarPanelSnapshot);
+
+            // Then setLatestRequest
+            setLatestRequest({
+                ...updatedRequest,
                 veh,
                 bat,
                 chStation,
@@ -178,7 +190,7 @@ const RequestModal = ({ isOpen, closeRequestModal, latestRequest, vehicles, batt
             });
 
 
-            latestRequest(request);
+            //setLatestRequest(request);
             onPostSuccess();
             closeRequestModal();
         } catch (error) {

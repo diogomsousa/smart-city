@@ -45,8 +45,6 @@ const useForceGraph = ({
         const targetHouses = parseSnapshot(latestRequest?.targetHouseSnapshot) || [];
         const targetSolarPanels = parseSnapshot(latestRequest?.targetSolarPanelSnapshot) || [];
 
-        console.log(latestRequest);
-
         if (latestRequest && reqVehicle) {
             nodes.push({
                 ...reqVehicle,
@@ -344,9 +342,6 @@ const useForceGraph = ({
             nodeIdsInLinks.add(link.source);
             nodeIdsInLinks.add(link.target);
         });
-
-
-        console.log(nodeIdsInLinks);
 
         const filteredNodes = nodes.filter(node => nodeIdsInLinks.has(node.id));
 

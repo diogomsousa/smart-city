@@ -144,9 +144,10 @@ export default function HouseForm({ house, updateHouse, selectedPanels, setSelec
                     Door Number
                 </label>
                 <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    type="text"
-                    placeholder="Door Number"
+                    type="number"
+                    placeholder="000"
                     name="doorNumber"
+                    required
                     onChange={handleChangeHouse}
                     value={doorNumber}
                 />
@@ -183,168 +184,236 @@ export default function HouseForm({ house, updateHouse, selectedPanels, setSelec
                 ))}
             </div>
 
-            <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="hasVehicles">
-                    Has Vehicles
-                </label>
-                <select
-                    className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    name="hasVehicles"
-                    onChange={handleChangeHouse}
-                    value={hasVehicles}>
-                    <option value="">Select an option</option>
-                    <option value="true">Yes</option>
-                    <option value="false">No</option>
-                </select>
-            </div>
-
-
-            <div>
-                <div className="mb-4">
-                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="solarPanels">
-                        Select Authorized Vehicles
+            <div className="flex gap-6 mb-4">
+                <div className="w-1/6">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="hasVehicles">
+                        Has Vehicles
                     </label>
-                    <select
-                        className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                        onChange={handleSelectVehicle}
-                        defaultValue="">
-                        <option value="" disabled>Select a authorized vehicle</option>
-                        {vehicles.map((vehicle) => (
-                            <option key={vehicle.id} value={vehicle.id}>
-                                {vehicle.brand + ' ' + vehicle.model + ' (' + vehicle.registration + ')'}
-                            </option>
-                        ))}
-                    </select>
-                </div>
-
-                {/* Chips vehicles display */}
-                <div className="mb-4 flex flex-wrap gap-2">
-                    {selectedVehicles?.map((vehicle) => (
-                        <div className="flex items-center bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm"
-                            key={vehicle.id}>
-                            {vehicle.brand + ' ' + vehicle.model + ' (' + vehicle.registration + ')'}
-                            <button onClick={() => handleRemoveVehicle(vehicle.id)}
-                                className="ml-2 text-red-500 hover:text-red-700 font-bold">
-                                &times;
-                            </button>
-                        </div>
-                    ))}
-                </div>
-            </div>
-
-
-            <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="hasSolarPanel">
-                    Has Solar Panels
-                </label>
-                <select
-                    className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    name="hasSolarPanel"
-                    onChange={handleChangeHouse}
-                    value={hasSolarPanel}>
-                    <option value="">Select an option</option>
-                    <option value="true">Yes</option>
-                    <option value="false">No</option>
-                </select>
-            </div>
-
-            {hasSolarPanel === true && (
-                <div>
-                    <div className="mb-4">
-                        <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="solarPanels">
-                            Select Solar Panel
+                    <div className='flex gap-6'>
+                        <label className="flex items-center">
+                            <input
+                                type="radio"
+                                name="hasVehicles"
+                                value="true"
+                                checked={hasVehicles === true}
+                                onChange={handleChangeHouse}
+                                className="mr-2"
+                            />
+                            Yes
                         </label>
-                        <select
-                            className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                            onChange={handleSelectPanel}
-                            defaultValue="">
-                            <option value="" disabled>Select a solar panel</option>
-                            {solarPanels.map((panel) => (
-                                <option key={panel.id} value={panel.id}>
-                                    {panel.modelNumber}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-
-                    {/* Chips display */}
-                    <div className="mb-4 flex flex-wrap gap-2">
-                        {selectedPanels?.map((panel) => (
-                            <div className="flex items-center bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm"
-                                key={panel.id}>
-                                {panel.modelNumber}
-                                <button onClick={() => handleRemovePanel(panel.id)}
-                                    className="ml-2 text-red-500 hover:text-red-700 font-bold">
-                                    &times;
-                                </button>
-                            </div>
-                        ))}
+                        <label className="flex items-center">
+                            <input
+                                type="radio"
+                                name="hasVehicles"
+                                value="false"
+                                checked={hasVehicles === false}
+                                onChange={handleChangeHouse}
+                                className="mr-2"
+                            />
+                            No
+                        </label>
                     </div>
                 </div>
-            )}
 
-            <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="minChargingPower">
-                    Min Charging Power (kwH)
-                </label>
-                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    type="text"
-                    placeholder="Min Charging Power"
-                    name="minChargingPower"
-                    onChange={handleChangeHouse}
-                    value={minChargingPower}
-                />
+                {hasVehicles === true && (
+                    <div className="flex-1">
+                        <div className="mb-4">
+                            <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="solarPanels">
+                                Select Authorized Vehicles
+                            </label>
+                            <select
+                                className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                                onChange={handleSelectVehicle}
+                                defaultValue="">
+                                <option value="" disabled>Select an authorized vehicle</option>
+                                {vehicles.map((vehicle) => (
+                                    <option key={vehicle.id} value={vehicle.id}>
+                                        {vehicle.brand + ' ' + vehicle.model + ' (' + vehicle.registration + ')'}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        {/* Chips vehicles display */}
+                        <div className="mb-4 flex flex-wrap gap-2">
+                            {selectedVehicles?.map((vehicle) => (
+                                <div
+                                    className="flex items-center bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm"
+                                    key={vehicle.id}>
+                                    {vehicle.brand + ' ' + vehicle.model + ' (' + vehicle.registration + ')'}
+                                    <button
+                                        onClick={() => handleRemoveVehicle(vehicle.id)}
+                                        className="ml-2 text-red-500 hover:text-red-700 font-bold">
+                                        &times;
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
             </div>
 
-            <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="maxChargingPower">
-                    Max Charging Power (kwH)
-                </label>
-                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    type="text"
-                    placeholder="Max Charging Power"
-                    name="maxChargingPower"
-                    onChange={handleChangeHouse}
-                    value={maxChargingPower} />
+
+            <div className="flex gap-6 mb-4">
+                {/* Has Solar Panels (radio group) */}
+                <div className="w-1/6 h-full flex items-center">
+                    <div>
+                        <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="hasSolarPanel">
+                            Has Solar Panels
+                        </label>
+                        <div className="flex gap-6">
+                            <label className="flex items-center">
+                                <input
+                                    type="radio"
+                                    name="hasSolarPanel"
+                                    value="true"
+                                    checked={hasSolarPanel === true}
+                                    onChange={handleChangeHouse}
+                                    className="mr-2"
+                                />
+                                Yes
+                            </label>
+                            <label className="flex items-center">
+                                <input
+                                    type="radio"
+                                    name="hasSolarPanel"
+                                    value="false"
+                                    checked={hasSolarPanel === false}
+                                    onChange={handleChangeHouse}
+                                    className="mr-2"
+                                />
+                                No
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Select Solar Panel (only if hasSolarPanel is true) */}
+                {hasSolarPanel === true && (
+                    <div className="flex-1">
+                        <div className="mb-4">
+                            <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="solarPanels">
+                                Select Solar Panel
+                            </label>
+                            <select
+                                className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                                onChange={handleSelectPanel}
+                                defaultValue="">
+                                <option value="" disabled>Select a solar panel</option>
+                                {solarPanels.map((panel) => (
+                                    <option key={panel.id} value={panel.id}>
+                                        {panel.modelNumber}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        {/* Chips display */}
+                        <div className="mb-4 flex flex-wrap gap-2">
+                            {selectedPanels?.map((panel) => (
+                                <div
+                                    className="flex items-center bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm"
+                                    key={panel.id}>
+                                    {panel.modelNumber}
+                                    <button
+                                        onClick={() => handleRemovePanel(panel.id)}
+                                        className="ml-2 text-red-500 hover:text-red-700 font-bold">
+                                        &times;
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
             </div>
 
-            <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="energyStored">
-                    Energy Stored (kwH)
-                </label>
-                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    type="text"
-                    placeholder="Energy Stored"
-                    name="energyStored"
-                    onChange={handleChangeHouse}
-                    value={energyStored}
-                />
+
+
+            <div className="flex gap-6">
+                {/* Min Charging Power */}
+                <div className="w-1/3 mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="minChargingPower">
+                        Min Charging Power (kWh)
+                    </label>
+                    <input
+                        className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                        type="number"
+                        placeholder="000 kWh"
+                        name="minChargingPower"
+                        onChange={handleChangeHouse}
+                        value={minChargingPower}
+                    />
+                </div>
+
+                {/* Max Charging Power */}
+                <div className="w-1/3 mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="maxChargingPower">
+                        Max Charging Power (kWh)
+                    </label>
+                    <input
+                        className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                        type="number"
+                        placeholder="000 kWh"
+                        name="maxChargingPower"
+                        onChange={handleChangeHouse}
+                        value={maxChargingPower}
+                    />
+                </div>
+
+                {/* Energy Stored */}
+                <div className="w-1/3 mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="energyStored">
+                        Energy Stored (kWh)
+                    </label>
+                    <input
+                        className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                        type="number"
+                        placeholder="000 kWh"
+                        name="energyStored"
+                        onChange={handleChangeHouse}
+                        value={energyStored}
+                    />
+                </div>
             </div>
 
-            <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="latitude">
-                    Latitude
-                </label>
-                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    type="text"
-                    placeholder="Latitude"
-                    name="latitude"
-                    onChange={handleChangeHouse}
-                    value={latitude}
-                />
+
+            <div className="flex gap-4">
+                {/* Latitude */}
+                <div className="w-1/2">
+                    <div className="mb-4">
+                        <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="latitude">
+                            Latitude
+                        </label>
+                        <input
+                            className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                            type="text"
+                            placeholder="Latitude"
+                            name="latitude"
+                            onChange={handleChangeHouse}
+                            value={latitude}
+                        />
+                    </div>
+                </div>
+
+                {/* Longitude */}
+                <div className="w-1/2">
+                    <div className="mb-4">
+                        <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="longitude">
+                            Longitude
+                        </label>
+                        <input
+                            className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                            type="text"
+                            placeholder="Longitude"
+                            name="longitude"
+                            onChange={handleChangeHouse}
+                            value={longitude}
+                        />
+                    </div>
+                </div>
             </div>
-            <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="longitude">
-                    Longitude
-                </label>
-                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    type="text"
-                    placeholder="longitude"
-                    name="longitude"
-                    onChange={handleChangeHouse}
-                    value={longitude}
-                />
-            </div>
+
+
 
         </div>
     )

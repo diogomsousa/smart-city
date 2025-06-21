@@ -40,7 +40,7 @@ const Home = () => {
 
     useEffect(() => {
         refreshGraph();
-    }, [experiences]); // This assumes `experiences` will be updated after a new experience is posted
+    }, [experiences, latestRequest]);
 
 
     const navigate = useNavigate();
@@ -93,11 +93,12 @@ const Home = () => {
 
     return (
         <div className="App relative">
+
             <div className="sidebar">
                 <div className="checkbox-container">
                     <label className="feedback-title text-gray-800 font-bold text-base mb-4">Filter By Feedback</label>
                     <div className="filter-card mt-3">
-                        {["positive", "negative", "neutral"].map((type) => (
+                        {["positive", "negative"].map((type) => (
                             <div key={type} className="flex mb-4">
                                 <input
                                     type="checkbox"
@@ -131,49 +132,85 @@ const Home = () => {
                 </div>
 
 
+                <div className="requests-container">
+                    <h3 className="requests-title text-gray-800 font-bold text-base mb-4">Requests</h3>
+                    <div className="requests-section">
+                        <div className="requests-cards">
+                            {requests.map((req, index) => {
+                                const vehicle = parseSnapshot(req.vehicleSnapshot);
+                                const battery = parseSnapshot(req.batterySnapshot);
 
-                {requests.map((req, index) => {
-                    const vehicle = parseSnapshot(req.vehicleSnapshot);
-                    const battery = parseSnapshot(req.batterySnapshot);
+                                return (
+                                    <div
+                                        key={index}
+                                        className="request-card bg-gray-200 p-4 mb-2 rounded"
+                                        onClick={() => handleRequestCardClick(req)}
+                                    >
+                                        <p className="text-sm font-medium text-gray-800">Type: {req.entityType}</p>
 
-                    return (
-                        <div
-                            key={index}
-                            className="request-card bg-gray-200 p-4 mb-2 rounded"
-                            onClick={() => handleRequestCardClick(req)}
-                        >
-                            <p className="text-sm font-medium text-gray-800">Type: {req.entityType}</p>
+                                        {vehicle && (
+                                            <p className="text-sm text-gray-600">
+                                                Vehicle: {vehicle.brand} {vehicle.model}
+                                            </p>
+                                        )}
 
-                            {vehicle && (
-                                <p className="text-sm text-gray-600">
-                                    Vehicle: {vehicle.brand} {vehicle.model}
-                                </p>
-                            )}
+                                        {battery && (
+                                            <p className="text-sm text-gray-600">
+                                                Battery: {battery.modelNumber}
+                                            </p>
+                                        )}
 
-                            {battery && (
-                                <p className="text-sm text-gray-600">
-                                    Battery: {battery.modelNumber}
-                                </p>
-                            )}
+                                        <p className="text-sm text-gray-600">Distance: {req.distance} km</p>
 
-                            <p className="text-sm text-gray-600">Distance: {req.distance} km</p>
-
-                            <p className="text-sm text-gray-600">
-                                Date:{" "}
-                                {new Date(req.requestTime).toLocaleString("en-GB", {
-                                    day: "2-digit",
-                                    month: "2-digit",
-                                    year: "numeric",
-                                    hour: "2-digit",
-                                    minute: "2-digit",
-                                    hour12: false,
-                                })}
-                            </p>
+                                        <p className="text-sm text-gray-600">
+                                            Date:{" "}
+                                            {new Date(req.requestTime).toLocaleString("en-GB", {
+                                                day: "2-digit",
+                                                month: "2-digit",
+                                                year: "numeric",
+                                                hour: "2-digit",
+                                                minute: "2-digit",
+                                                hour12: false,
+                                            })}
+                                        </p>
+                                    </div>
+                                );
+                            })}
                         </div>
-                    );
-                })}
+                    </div>
+                </div>
 
             </div>
+
+
+            {/* <div className="main-content flex flex-col flex-1"> */}
+            {/* <div className="absolute right-0 top-0 w-[calc(100%-250px)] px-6 pt-4 z-10 bg-white dark:bg-gray-900">
+                    <label htmlFor="hour-range" className="block text-sm font-medium text-gray-900 dark:text-white">
+                        Hour: <span id="hour-value" className="font-semibold">12</span>:00
+                    </label>
+
+                    <input
+                        id="hour-range"
+                        type="range"
+                        min="0"
+                        max="23"
+                        step="1"
+                        defaultValue="12"
+                        className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700"
+                        onInput={(e) => {
+                            document.getElementById("hour-value").textContent = e.target.value;
+                            // Optional: hook this into a handler
+                        }}
+                    />
+                    
+                    <div className="flex justify-between text-xs text-gray-600 dark:text-gray-300 mt-2">
+                        <span>0:00</span>
+                        <span>6:00</span>
+                        <span>12:00</span>
+                        <span>18:00</span>
+                        <span>23:00</span>
+                    </div>
+                </div> */}
 
             {latestRequest && (
                 <button onClick={() => setLatestRequest(null)}
@@ -193,12 +230,13 @@ const Home = () => {
                     refreshKey={graphRefreshKey}
                 />
             </div>
+            {/* </div> */}
 
             {showSidebar && selectedLink && (
                 <LinkSidebar selectedLink={selectedLink} setShowSidebar={setShowSidebar} vehicles={vehicles} batteries={batteries} solarPanels={solarPanels} chargingStations={chargingStations} experiences={experiences} />
             )}
 
-            <RequestModal isOpen={isRequestModalOpen} closeRequestModal={() => setIsRequestModalOpen(false)} vehicles={vehicles} batteries={batteries} houses={houses} solarPanels={solarPanels} chargingStations={chargingStations} latestRequest={setLatestRequest} onPostSuccess={handleRefresh} selectedNode={selectedNode} />
+            <RequestModal isOpen={isRequestModalOpen} closeRequestModal={() => setIsRequestModalOpen(false)} vehicles={vehicles} batteries={batteries} houses={houses} solarPanels={solarPanels} chargingStations={chargingStations} setLatestRequest={setLatestRequest} onPostSuccess={handleRefresh} selectedNode={selectedNode} />
 
             <ExperienceModal isOpen={isExperienceModalOpen} closeExperienceModal={() => setIsExperienceModalOpen(false)} vehicles={vehicles} batteries={batteries} chargingStations={chargingStations} solarPanels={solarPanels} onPostSuccess={refreshGraph} />
 
