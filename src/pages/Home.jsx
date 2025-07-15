@@ -8,6 +8,7 @@ import RequestModal from "../components/modals/RequestModal";
 import ExperienceModal from "../components/modals/ExperienceModal";
 import ForceGraph from "../components/graph/ForceGraph";
 import useFetchData from "../hooks/useFetchData";
+import { set } from "date-fns";
 
 const Home = () => {
     const [selectedNode, setSelectedNode] = useState(null);
@@ -24,6 +25,8 @@ const Home = () => {
     const [latestRequest, setLatestRequest] = useState(null);
 
     const [graphRefreshKey, setGraphRefreshKey] = useState(0);
+
+    const [sunlightRange, setSunlightRange] = useState(12); // Default to 12 hours
 
     const parseSnapshot = (jsonString) => {
         try {
@@ -87,6 +90,20 @@ const Home = () => {
     };
 
 
+
+
+
+    const updateSunlightRange = (e) => {
+        setSunlightRange(Number(e.target.value));
+    };
+
+    const formatHoursAndMinutes = (value) => {
+        const hours = Math.floor(value);
+        const minutes = Math.round((value - hours) * 60);
+        return `${hours}h ${minutes.toString().padStart(2, "0")}m`;
+    };
+
+
     const refreshGraph = () => {
         setGraphRefreshKey(prev => prev + 1);
     };
@@ -128,6 +145,16 @@ const Home = () => {
                         <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l" onClick={() => setIsRequestModalOpen(true)}>
                             Request
                         </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
+                    <div class="mb-4">
+                        <label for="hour-range" class="block text-gray-700 font-bold mb-2">Sunlight Hour Range</label>
+                        <input type="range" id="hour-range" class="w-full accent-indigo-600" min="0" max="24" step="1" value={sunlightRange} onInput={updateSunlightRange} ></input>
+                    </div>
+                    <div class="flex justify-between text-gray-500">
+                        <span>{formatHoursAndMinutes(sunlightRange)}</span>
                     </div>
                 </div>
 
@@ -182,36 +209,6 @@ const Home = () => {
 
             </div>
 
-
-            {/* <div className="main-content flex flex-col flex-1"> */}
-            {/* <div className="absolute right-0 top-0 w-[calc(100%-250px)] px-6 pt-4 z-10 bg-white dark:bg-gray-900">
-                    <label htmlFor="hour-range" className="block text-sm font-medium text-gray-900 dark:text-white">
-                        Hour: <span id="hour-value" className="font-semibold">12</span>:00
-                    </label>
-
-                    <input
-                        id="hour-range"
-                        type="range"
-                        min="0"
-                        max="23"
-                        step="1"
-                        defaultValue="12"
-                        className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700"
-                        onInput={(e) => {
-                            document.getElementById("hour-value").textContent = e.target.value;
-                            // Optional: hook this into a handler
-                        }}
-                    />
-                    
-                    <div className="flex justify-between text-xs text-gray-600 dark:text-gray-300 mt-2">
-                        <span>0:00</span>
-                        <span>6:00</span>
-                        <span>12:00</span>
-                        <span>18:00</span>
-                        <span>23:00</span>
-                    </div>
-                </div> */}
-
             {latestRequest && (
                 <button onClick={() => setLatestRequest(null)}
                     className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l home-back-button">
@@ -230,7 +227,6 @@ const Home = () => {
                     refreshKey={graphRefreshKey}
                 />
             </div>
-            {/* </div> */}
 
             {showSidebar && selectedLink && (
                 <LinkSidebar selectedLink={selectedLink} setShowSidebar={setShowSidebar} vehicles={vehicles} batteries={batteries} solarPanels={solarPanels} chargingStations={chargingStations} experiences={experiences} />

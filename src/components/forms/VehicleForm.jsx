@@ -34,82 +34,129 @@ export default function VehicleForm({ vehicle, updateVehicle }) {
     return (
 
         <div>
-            <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="brand">
-                    Brand
-                </label>
-                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    type="text"
-                    placeholder="Brand"
-                    name="brand"
-                    onChange={handleChangeVehicle}
-                    value={brand}
-                />
+
+            <div className="flex gap-4">
+                <div className="w-1/2">
+                    <div className="mb-4">
+                        <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="brand">
+                            Brand
+                        </label>
+                        <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                            type="text"
+                            placeholder="Brand"
+                            name="brand"
+                            onChange={handleChangeVehicle}
+                            value={brand}
+                        />
+                    </div>
+                </div>
+                <div className="w-1/2">
+                    <div className="mb-4">
+                        <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="model">
+                            Model
+                        </label>
+                        <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                            type="text"
+                            placeholder="Model"
+                            name="model"
+                            onChange={handleChangeVehicle}
+                            value={model}
+                        />
+                    </div>
+                </div>
             </div>
 
-            <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="registration">
-                    Registration
-                </label>
-                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    type="text"
-                    placeholder="Registration"
-                    name="registration"
-                    onChange={handleChangeVehicle}
-                    value={registration}
-                />
+            <div className="flex gap-4">
+                <div className="w-1/2">
+                    <div className="mb-4">
+                        <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="registration">
+                            Registration
+                        </label>
+                        <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                            type="text"
+                            placeholder="00-AA-00"
+                            name="registration"
+                            onChange={handleChangeVehicle}
+                            value={registration}
+                        />
+                    </div>
+                </div>
+                <div className="w-1/2">
+                    <div className="mb-4">
+                        <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="portLocation">
+                            Port Location
+                        </label>
+                        <select
+                            className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                            onChange={handleChangeVehicle}
+                            defaultValue="">
+                            <option value="" disabled>Select port location</option>
+                            <option value="rearLeft">Rear Left</option>
+                            <option value="rearLeft">Rear Right</option>
+                            <option value="rearLeft">Front Left</option>
+                            <option value="rearLeft">Front Left</option>
+                        </select>
+                    </div>
+                </div>
             </div>
 
-            <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="model">
-                    Model
-                </label>
-                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    type="text"
-                    placeholder="Model"
-                    name="model"
-                    onChange={handleChangeVehicle}
-                    value={model}
-                />
-            </div>
+            <div className="flex gap-6">
+                <div className="w-1/3 mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="batteryCapacity">
+                        Battery Capacity (kWh)
+                    </label>
+                    <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                        type="number"
+                        placeholder="000"
+                        name="batteryCapacity"
+                        onChange={handleChangeVehicle}
+                        value={batteryCapacity}
+                    />
+                </div>
+                <div className="w-1/3 mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="thermalSystem">
+                        Thermal System
+                    </label>
+                    <div className='flex gap-6'>
+                        <label className="flex items-center">
+                            <input
+                                type="radio"
+                                name="thermalSystemPC"
+                                value="passiveCooling"
+                                checked={thermalSystem == "passiveCooling"}
+                                onChange={handleChangeVehicle}
+                                className="mr-2"
+                            />
+                            Passive Cooling
+                        </label>
+                        <label className="flex items-center">
+                            <input
+                                type="radio"
+                                name="thermalSystemAC"
+                                value="activeCooling"
+                                checked={thermalSystem == "activeCooling"}
+                                onChange={handleChangeVehicle}
+                                className="mr-2"
+                            />
+                            Active Cooling
+                        </label>
+                    </div>
+                </div>
+                <div className="w-1/3 mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="chargingBehavior">
+                        Charging Behavior
+                    </label>
+                    <select
+                        className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                        onChange={handleChangeVehicle}
+                        defaultValue="">
+                        <option value="" disabled>Select charging behavior</option>
+                        <option value="smallTrips">Small Trips</option>
+                        <option value="longTrips">Long Trips</option>
+                        <option value="bothTrips">Both</option>
+                    </select>
+                </div>
 
-            <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="portLocation">
-                    Port Location
-                </label>
-                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    type="text"
-                    placeholder="Port Location"
-                    name="portLocation"
-                    onChange={handleChangeVehicle}
-                    value={portLocation}
-                />
-            </div>
-
-            <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="batteryCapacity">
-                    Battery Capacity
-                </label>
-                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    type="text"
-                    placeholder="Battery Capacity"
-                    name="batteryCapacity"
-                    onChange={handleChangeVehicle}
-                    value={batteryCapacity}
-                />
-            </div>
-
-            <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="thermalSystem">
-                    Thermal System
-                </label>
-                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    type="text"
-                    placeholder="Thermal System"
-                    name="thermalSystem"
-                    onChange={handleChangeVehicle}
-                    value={thermalSystem}
-                />
             </div>
 
             <div className="mb-4">
@@ -130,44 +177,31 @@ export default function VehicleForm({ vehicle, updateVehicle }) {
                             </option>
                         ))}
                 </select>
-
             </div>
 
-            <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="chargingBehavior">
-                    Charging Behavior
-                </label>
-                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    type="text"
-                    placeholder="Charging Behavior"
-                    name="chargingBehavior"
-                    onChange={handleChangeVehicle}
-                    value={chargingBehavior}
-                />
-            </div>
-
-            <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="latitude">
-                    Latitude
-                </label>
-                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    type="text"
-                    placeholder="Latitude"
-                    name='latitude'
-                    onChange={handleChangeVehicle}
-                    value={latitude} />
-            </div>
-
-            <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="longitude">
-                    Longitude
-                </label>
-                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    type="text"
-                    placeholder="Longitude"
-                    name='longitude'
-                    onChange={handleChangeVehicle}
-                    value={longitude} />
+            <div className="flex gap-4">
+                <div className="w-1/2 mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="latitude">
+                        Latitude
+                    </label>
+                    <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                        type="number"
+                        placeholder="0.0"
+                        name='latitude'
+                        onChange={handleChangeVehicle}
+                        value={latitude} />
+                </div>
+                <div className="w-1/2 mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="longitude">
+                        Longitude
+                    </label>
+                    <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                        type="number"
+                        placeholder="0.0"
+                        name='longitude'
+                        onChange={handleChangeVehicle}
+                        value={longitude} />
+                </div>
             </div>
         </div>
 

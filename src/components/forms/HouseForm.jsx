@@ -5,7 +5,7 @@ import { fetchConnectorTypes } from '../../services/connectorTypes';
 
 export default function HouseForm({ house, updateHouse, selectedPanels, setSelectedPanels, selectedVehicles, setSelectedVehicles, selectedConnectorTypes, setSelectedConnectorTypes }) {
 
-    const { doorNumber, hasVehicles, hasSolarPanel, minChargingPower, maxChargingPower, energyStored, longitude, latitude } = house;
+    const { doorNumber, hasVehicles, hasSolarPanel, minChargingPower, maxChargingPower, energyStored, longitude, latitude, status } = house;
 
     const [solarPanels, setSolarPanels] = useState([]);
     const [vehicles, setVehicles] = useState([]);
@@ -85,7 +85,7 @@ export default function HouseForm({ house, updateHouse, selectedPanels, setSelec
 
         let parsedValue = value;
 
-        if (name === "hasSolarPanel" || name === "hasVehicles") {
+        if (name === "hasSolarPanel" || name === "hasVehicles" || name === "status") {
             parsedValue = value === "true";
         }
 
@@ -376,6 +376,36 @@ export default function HouseForm({ house, updateHouse, selectedPanels, setSelec
                 </div>
             </div>
 
+            <div className='mb-4'>
+                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="hasSolarPanel">
+                    Status
+                </label>
+                <div className="flex gap-6">
+                    <label className="flex items-center">
+                        <input
+                            type="radio"
+                            name="statusActive"
+                            value="true"
+                            checked={status === true}
+                            onChange={handleChangeHouse}
+                            className="mr-2"
+                        />
+                        Active
+                    </label>
+                    <label className="flex items-center">
+                        <input
+                            type="radio"
+                            name="statusInactive"
+                            value="false"
+                            checked={status === false}
+                            onChange={handleChangeHouse}
+                            className="mr-2"
+                        />
+                        Inactive
+                    </label>
+                </div>
+            </div>
+
 
             <div className="flex gap-4">
                 {/* Latitude */}
@@ -386,8 +416,8 @@ export default function HouseForm({ house, updateHouse, selectedPanels, setSelec
                         </label>
                         <input
                             className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                            type="text"
-                            placeholder="Latitude"
+                            type="number"
+                            placeholder="0.0"
                             name="latitude"
                             onChange={handleChangeHouse}
                             value={latitude}
@@ -403,8 +433,8 @@ export default function HouseForm({ house, updateHouse, selectedPanels, setSelec
                         </label>
                         <input
                             className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                            type="text"
-                            placeholder="Longitude"
+                            type="number"
+                            placeholder="0.0"
                             name="longitude"
                             onChange={handleChangeHouse}
                             value={longitude}
@@ -412,9 +442,6 @@ export default function HouseForm({ house, updateHouse, selectedPanels, setSelec
                     </div>
                 </div>
             </div>
-
-
-
         </div>
     )
 }

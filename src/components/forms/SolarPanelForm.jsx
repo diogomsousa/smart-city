@@ -26,87 +26,84 @@ export default function SolarPanelForm({ solarPanel, updateSolarPanel }) {
                     onChange={handleChangeSolarPanel}
                     value={modelNumber}
                 />
+            </div>
 
-                <div className="mb-4">
-                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="generationCapacity">
-                        Generation Capacity (kWh)
-                    </label>
-                    <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                        type="text"
-                        placeholder="Generation Capacity"
-                        name="generationCapacity"
-                        onChange={handleChangeSolarPanel}
-                        value={generationCapacity}
-                    />
-                </div>
-
-                <div className="mb-4">
-                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="azimuth">
-                        Azimuth
-                    </label>
-                    <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                        type="text"
-                        placeholder="Azimuth"
-                        name="azimuth"
-                        onChange={handleChangeSolarPanel}
-                        value={azimuth}
-                    />
-                </div>
-
-                <div className="mb-4">
+            <div className="flex gap-4">
+                <div className="w-1/2 mb-4">
                     <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="minVoltage">
                         Min Voltage (V)
                     </label>
                     <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                        type="text"
-                        placeholder="Min Voltage"
+                        type="number"
+                        placeholder="000"
                         name="minVoltage"
                         onChange={handleChangeSolarPanel}
                         value={minVoltage}
                     />
                 </div>
-
-                <div className="mb-4">
+                <div className="w-1/2 mb-4">
                     <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="maxVoltage">
                         Max Voltage (V)
                     </label>
                     <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                        type="text"
-                        placeholder="Max Voltage"
+                        type="number"
+                        placeholder="000"
                         name="maxVoltage"
                         onChange={handleChangeSolarPanel}
                         value={maxVoltage}
                     />
                 </div>
+            </div>
 
-
-                <div className="mb-4">
+            <div className="flex gap-6">
+                <div className="w-1/3 mb-4">
                     <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="minPowerRange">
-                        Min Power Range(kwH)
+                        Min Power Range(kWh)
                     </label>
                     <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                        type="text"
-                        placeholder="Min Power Range"
+                        type="number"
+                        placeholder="000"
                         name="minPowerRange"
                         onChange={handleChangeSolarPanel}
-                        value={minPowerRange}
-                    />
+                        value={minPowerRange} />
                 </div>
-
-                <div className="mb-4">
+                <div className="w-1/3 mb-4">
                     <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="maxPowerRange">
-                        Max Power Range(kwH)
+                        Max Power Range(kWh)
                     </label>
                     <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                        type="text"
-                        placeholder="Max Power Range"
+                        type="number"
+                        placeholder="000"
                         name="maxPowerRange"
                         onChange={handleChangeSolarPanel}
-                        value={maxPowerRange}
-                    />
+                        value={maxPowerRange} />
                 </div>
+                <div className="w-1/3 mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="generationCapacity">
+                        Generation Capacity (kWh)
+                    </label>
+                    <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                        type="number"
+                        placeholder="000"
+                        name="generationCapacity"
+                        onChange={handleChangeSolarPanel}
+                        value={generationCapacity} />
+                </div>
+            </div>
 
-                <div className="mb-4">
+            <div className="flex gap-6">
+                <div className="w-1/3 mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="azimuth">
+                        Azimuth (°)
+                    </label>
+                    <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                        type="number"
+                        placeholder="000"
+                        name="azimuth"
+                        onChange={handleChangeSolarPanel}
+                        value={azimuth} />
+                </div>
+                <div className="w-1/3 mb-4">
                     <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="conversionEfficiency">
                         Conversion Efficiency (%)
                     </label>
@@ -115,52 +112,63 @@ export default function SolarPanelForm({ solarPanel, updateSolarPanel }) {
                         placeholder="Conversion Efficiency"
                         name="conversionEfficiency"
                         onChange={handleChangeSolarPanel}
-                        value={conversionEfficiency}
-                    />
+                        value={conversionEfficiency} />
                 </div>
-
-                <div className="mb-4">
+                <div className="w-1/3 mb-4">
                     <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="status">
                         Status
                     </label>
-                    <select
-                        className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                        name="status"
-                        onChange={handleChangeSolarPanel}
-                        value={status}
-                    >
-                        <option value="true">Active</option>
-                        <option value="false">Inactive</option>
-                    </select>
-                </div>
 
-                <div className="mb-4">
+                    <div className='flex gap-6'>
+                        <label className="flex items-center">
+                            <input
+                                type="radio"
+                                name="statusActive"
+                                value={status}
+                                checked={status == true}
+                                onChange={handleChangeSolarPanel}
+                                className="mr-2" />
+                            Active
+                        </label>
+                        <label className="flex items-center">
+                            <input
+                                type="radio"
+                                name="statusInactive"
+                                value={status}
+                                checked={status == false}
+                                onChange={handleChangeSolarPanel}
+                                className="mr-2" />
+                            Inactive
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div className="flex gap-4">
+                <div className="w-1/2 mb-4">
                     <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="latitude">
                         Latitude
                     </label>
                     <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                        type="text"
-                        placeholder="Latitude"
+                        type="number"
+                        placeholder="0.0"
                         name="latitude"
                         onChange={handleChangeSolarPanel}
-                        value={latitude}
-                    />
+                        value={latitude} />
                 </div>
-
-                <div className="mb-4">
+                <div className="w-1/2 mb-4">
                     <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="longitude">
                         Longitude
                     </label>
                     <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                        type="text"
-                        placeholder="longitude"
+                        type="number"
+                        placeholder="0.0"
                         name="longitude"
                         onChange={handleChangeSolarPanel}
                         value={longitude}
                     />
                 </div>
             </div>
-
         </div>
     )
 }

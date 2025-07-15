@@ -133,6 +133,8 @@ export default function ViewEntities() {
                 </button>
             </div>
 
+
+
             {/* Centered Buttons */}
             <div className="flex justify-center mb-4">
                 <button
@@ -172,59 +174,67 @@ export default function ViewEntities() {
                 </button>
             </div>
 
-            <div className='relative overflow-x-auto max-w-[200px] mx-auto px-4'>
+            <div className="relative overflow-x-auto w-full max-w-full px-4">
 
-                {/* Conditionally render tables based on selectedTable state */}
                 {selectedTable === 'stations' && (
-                    <div className="table-stations">
-                        <table className="table-auto">
+                    <div className="w-full overflow-x-auto px-4">
+                        <table className="min-w-full divide-y divide-gray-200">
                             <thead>
-                                <tr>
-                                    <th className="px-4 py-2">#</th>
-                                    <th className="px-4 py-2">Location Type</th>
-                                    <th className="px-4 py-2">Zip Code</th>
-                                    <th className="px-4 py-2">City</th>
-                                    <th className="px-4 py-2">Charging Standard</th>
-                                    <th className="px-4 py-2">Voltage Supported</th>
-                                    <th className="px-4 py-2">Energy delivered</th>
-                                    <th className="px-4 py-2">Connector Types</th>
-                                    <th className="px-4 py-2">Payment Model</th>
-                                    <th className="px-4 py-2">Update</th>
-                                    <th className="px-4 py-2">Delete</th>
+                                <tr className="border bg-gray-300">
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">#</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Location Type</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Zip Code</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">City</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Charging Standard</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Voltage Supported</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Energy delivered</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Connector Types</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Payment Model</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Status</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {stations.length > 0 ? (
                                     stations.map((station, index) => (
                                         <tr key={station.id}>
-                                            <td className="border px-4 py-2">{index + 1}</td>
-                                            <td className="border px-4 py-2">{station.locationType}</td>
-                                            <td className="border px-4 py-2">{station.zipCode}</td>
-                                            <td className="border px-4 py-2">{station.city}</td>
-                                            <td className="border px-4 py-2">{station.chargingStandard}</td>
-                                            <td className="border px-4 py-2">{station.voltageSupported}</td>
-                                            <td className="border px-4 py-2">{station.energyDelivered}</td>
-                                            <td className="border px-4 py-2">{station.connectorTypeList?.join(', ')}</td>
-                                            <td className="border px-4 py-2">{station.paymentModel}</td>
-                                            <td className="border px-4 py-2">
-                                                <button
-                                                    className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button"
-                                                    onClick={() => handleUpdate(station.id, 'chargingStation')}>
-                                                    Update
-                                                </button>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{index + 1}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{station.locationType}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{station.zipCode}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{station.city}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{station.chargingStandard}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{station.voltageSupported}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{station.energyDelivered}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{station.connectorTypeList?.join(', ')}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{station.paymentModel}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">
+                                                {station.status ? (
+                                                    <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Active</span>
+                                                ) : (
+                                                    <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Inactive</span>
+                                                )}
                                             </td>
-                                            <td className="border px-4 py-2">
-                                                <button
-                                                    className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button"
-                                                    onClick={() => handleDelete(station.id, 'station')}>
-                                                    Delete
-                                                </button>
+
+                                            <td className="border px-6 py-4 whitespace-nowrap">
+                                                <div className="flex space-x-2">
+                                                    <button
+                                                        className="border px-6 py-3 text-left text-xs font-medium text-white-800 font-bold py-2 px-4 uppercase tracking-wider font-medium text-white bg-blue-600 rounded-md hover:bg-blue-500 focus:outline-none focus:shadow-outline-blue active:bg-blue-600 transition duration-150 ease-in-out"
+                                                        onClick={() => handleUpdate(station.id, 'chargingStation')}>
+                                                        Edit
+                                                    </button>
+                                                    <button
+                                                        className="border px-6 py-3 text-left text-xs font-medium text-white-800 font-bold py-2 px-4 uppercase tracking-wider font-medium text-white bg-red-600 rounded-md hover:bg-red-500 focus:outline-none focus:shadow-outline-red active:bg-red-600 transition duration-150 ease-in-out"
+                                                        onClick={() => handleDelete(station.id, 'station')}>
+                                                        Delete
+                                                    </button>
+                                                </div>
                                             </td>
+
                                         </tr>
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan="10" className="border px-4 py-2 text-center">No stations available</td>
+                                        <td colSpan="10" className="border px-6 py-4 whitespace-nowrap text-center">No stations available</td>
                                     </tr>
                                 )}
                             </tbody>
@@ -233,57 +243,64 @@ export default function ViewEntities() {
                 )}
 
                 {selectedTable === 'vehicles' && (
-                    <div className="w-full table-vehicles">
-                        <table className="table-auto w-full">
+                    <div className="w-full overflow-x-auto px-4">
+                        <table className="min-w-full divide-y divide-gray-200">
                             <thead>
-                                <tr>
-                                    <th className="px-4 py-2">#</th>
-                                    <th className="px-4 py-2">Id</th>
-                                    <th className="px-4 py-2">Registration</th>
-                                    <th className="px-4 py-2">Brand</th>
-                                    <th className="px-4 py-2">Model</th>
-                                    <th className="px-4 py-2">Port Location</th>
-                                    <th className="px-4 py-2">Battery Capacity</th>
-                                    <th className="px-4 py-2">Thermal System</th>
-                                    <th className="px-4 py-2">Connector Type</th>
-                                    <th className="px-4 py-2">Charging Behavior</th>
-                                    <th className="px-4 py-2">Update</th>
-                                    <th className="px-4 py-2">Delete</th>
+                                <tr className="border bg-gray-300">
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">#</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Id</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Registration</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Brand</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Model</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Port Location</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Battery Capacity</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Thermal System</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Connector Type</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Charging Behavior</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Status</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {vehicles.length > 0 ? (
                                     vehicles.map((vehicle, index) => (
                                         <tr key={vehicle.id}>
-                                            <td className="border px-4 py-2">{index + 1}</td>
-                                            <td className="border px-4 py-2">{vehicle.id}</td>
-                                            <td className="border px-4 py-2">{vehicle.registration}</td>
-                                            <td className="border px-4 py-2">{vehicle.brand}</td>
-                                            <td className="border px-4 py-2">{vehicle.model}</td>
-                                            <td className="border px-4 py-2">{vehicle.portLocation}</td>
-                                            <td className="border px-4 py-2">{vehicle.batteryCapacity}</td>
-                                            <td className="border px-4 py-2">{vehicle.thermalSystem}</td>
-                                            <td className="border px-4 py-2">{vehicle.connectorType}</td>
-                                            <td className="border px-4 py-2">{vehicle.chargingBehavior}</td>
-                                            <td className="border px-4 py-2">
-                                                <button
-                                                    className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button"
-                                                    onClick={() => handleUpdate(vehicle.id, 'vehicle')}>
-                                                    Update
-                                                </button>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{index + 1}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{vehicle.id}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{vehicle.registration}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{vehicle.brand}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{vehicle.model}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{vehicle.portLocation}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{vehicle.batteryCapacity}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{vehicle.thermalSystem}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{vehicle.connectorType}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{vehicle.chargingBehavior}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">
+                                                {vehicle.status ? (
+                                                    <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Active</span>
+                                                ) : (
+                                                    <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Inactive</span>
+                                                )}
                                             </td>
-                                            <td className="border px-4 py-2">
-                                                <button
-                                                    className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button"
-                                                    onClick={() => handleDelete(vehicle.id, 'vehicle')}>
-                                                    Delete
-                                                </button>
+                                            <td className="border px-6 py-4 whitespace-nowrap">
+                                                <div className="flex space-x-2">
+                                                    <button
+                                                        className="border px-6 py-3 text-left text-xs font-medium text-white-800 font-bold py-2 px-4 uppercase tracking-wider font-medium text-white bg-blue-600 rounded-md hover:bg-blue-500 focus:outline-none focus:shadow-outline-blue active:bg-blue-600 transition duration-150 ease-in-out"
+                                                        onClick={() => handleUpdate(vehicle.id, 'chargingStation')}>
+                                                        Edit
+                                                    </button>
+                                                    <button
+                                                        className="border px-6 py-3 text-left text-xs font-medium text-white-800 font-bold py-2 px-4 uppercase tracking-wider font-medium text-white bg-red-600 rounded-md hover:bg-red-500 focus:outline-none focus:shadow-outline-red active:bg-red-600 transition duration-150 ease-in-out"
+                                                        onClick={() => handleDelete(vehicle.id, 'station')}>
+                                                        Delete
+                                                    </button>
+                                                </div>
                                             </td>
                                         </tr>
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan="9" className="border px-4 py-2 text-center">No vehicles available</td>
+                                        <td colSpan="9" className="border px-6 py-4 whitespace-nowrap text-center">No vehicles available</td>
                                     </tr>
                                 )}
                             </tbody>
@@ -292,59 +309,62 @@ export default function ViewEntities() {
                 )}
 
                 {selectedTable === 'batteries' && (
-                    <div className="w-full table-vehicles">
-                        <table className="table-auto w-full">
+                    <div className="w-full overflow-x-auto px-4">
+                        <table className="min-w-full divide-y divide-gray-200">
                             <thead>
-                                <tr>
-                                    <th className="px-4 py-2">#</th>
-                                    <th className="px-4 py-2">Id</th>
-                                    <th className="px-4 py-2">Model Number</th>
-                                    <th className="px-4 py-2">Storage Capacity</th>
-                                    <th className="px-4 py-2">State Of Charge</th>
-                                    <th className="px-4 py-2">Min Voltage</th>
-                                    <th className="px-4 py-2">Max Voltage</th>
-                                    <th className="px-4 py-2">Min Power Range</th>
-                                    <th className="px-4 py-2">Max Power Range</th>
-                                    <th className="px-4 py-2">Status</th>
-                                    <th className="px-4 py-2">Update</th>
-                                    <th className="px-4 py-2">Delete</th>
+                                <tr className="border bg-gray-300">
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">#</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Id</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Model Number</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Storage Capacity</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">State Of Charge</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Min Voltage</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Max Voltage</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Min Power Range</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Max Power Range</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Status</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {batteries.length > 0 ? (
                                     batteries.map((battery, index) => (
                                         <tr key={battery.id}>
-                                            <td className="border px-4 py-2">{index + 1}</td>
-                                            <td className="border px-4 py-2">{battery.id}</td>
-                                            <td className="border px-4 py-2">{battery.modelNumber}</td>
-                                            <td className="border px-4 py-2">{battery.storageCapacity}</td>
-                                            <td className="border px-4 py-2">{battery.stateOfCharge}</td>
-                                            <td className="border px-4 py-2">{battery.minVoltage}</td>
-                                            <td className="border px-4 py-2">{battery.maxVoltage}</td>
-                                            <td className="border px-4 py-2">{battery.minPowerRange}</td>
-                                            <td className="border px-4 py-2">{battery.maxPowerRange}</td>
-                                            <td className="border px-4 py-2">
-                                                {battery.status ? "Active" : "Inactive"}
+                                            <td className="border px-6 py-4 whitespace-nowrap">{index + 1}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{battery.id}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{battery.modelNumber}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{battery.storageCapacity}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{battery.stateOfCharge}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{battery.minVoltage}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{battery.maxVoltage}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{battery.minPowerRange}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{battery.maxPowerRange}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">
+                                                {battery.status ? (
+                                                    <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Active</span>
+                                                ) : (
+                                                    <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Inactive</span>
+                                                )}
                                             </td>
-                                            <td className="border px-4 py-2">
-                                                <button
-                                                    className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button"
-                                                    onClick={() => handleUpdate(battery.id, 'battery')}>
-                                                    Update
-                                                </button>
-                                            </td>
-                                            <td className="border px-4 py-2">
-                                                <button
-                                                    className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button"
-                                                    onClick={() => handleDelete(battery.id, 'battery')}>
-                                                    Delete
-                                                </button>
+                                            <td className="border px-6 py-4 whitespace-nowrap">
+                                                <div className="flex space-x-2">
+                                                    <button
+                                                        className="border px-6 py-3 text-left text-xs font-medium text-white-800 font-bold py-2 px-4 uppercase tracking-wider font-medium text-white bg-blue-600 rounded-md hover:bg-blue-500 focus:outline-none focus:shadow-outline-blue active:bg-blue-600 transition duration-150 ease-in-out"
+                                                        onClick={() => handleUpdate(battery.id, 'chargingStation')}>
+                                                        Edit
+                                                    </button>
+                                                    <button
+                                                        className="border px-6 py-3 text-left text-xs font-medium text-white-800 font-bold py-2 px-4 uppercase tracking-wider font-medium text-white bg-red-600 rounded-md hover:bg-red-500 focus:outline-none focus:shadow-outline-red active:bg-red-600 transition duration-150 ease-in-out"
+                                                        onClick={() => handleDelete(battery.id, 'station')}>
+                                                        Delete
+                                                    </button>
+                                                </div>
                                             </td>
                                         </tr>
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan="9" className="border px-4 py-2 text-center">No batteries available</td>
+                                        <td colSpan="9" className="border px-6 py-4 whitespace-nowrap text-center">No batteries available</td>
                                     </tr>
                                 )}
                             </tbody>
@@ -353,53 +373,56 @@ export default function ViewEntities() {
                 )}
 
                 {selectedTable === 'solarPanels' && (
-                    <div className="w-full table-vehicles">
-                        <table className="table-auto w-full">
+                    <div className="w-full overflow-x-auto px-4">
+                        <table className="min-w-full divide-y divide-gray-200">
                             <thead>
-                                <tr>
-                                    <th className="px-4 py-2">#</th>
-                                    <th className="px-4 py-2">Model Number</th>
-                                    <th className="px-4 py-2">Generation Capacity</th>
-                                    <th className="px-4 py-2">Minimum Voltage</th>
-                                    <th className="px-4 py-2">Maximum Voltage</th>
-                                    <th className="px-4 py-2">Conversion Efficiency</th>
-                                    <th className="px-4 py-2">Status</th>
-                                    <th className="px-4 py-2">Update</th>
-                                    <th className="px-4 py-2">Delete</th>
+                                <tr className="border bg-gray-300">
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">#</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Model Number</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Generation Capacity</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Minimum Voltage</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Maximum Voltage</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Conversion Efficiency</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Status</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {solarPanels.length > 0 ? (
                                     solarPanels.map((solarPanel, index) => (
                                         <tr key={solarPanel.id}>
-                                            <td className="border px-4 py-2">{index + 1}</td>
-                                            <td className="border px-4 py-2">{solarPanel.modelNumber}</td>
-                                            <td className="border px-4 py-2">{solarPanel.generationCapacity}</td>
-                                            <td className="border px-4 py-2">{solarPanel.minVoltage}</td>
-                                            <td className="border px-4 py-2">{solarPanel.maxVoltage}</td>
-                                            <td className="border px-4 py-2">{solarPanel.conversionEfficiency}</td>
-                                            <td className="border px-4 py-2">
-                                                {solarPanel.status ? "Active" : "Inactive"}
+                                            <td className="border px-6 py-4 whitespace-nowrap">{index + 1}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{solarPanel.modelNumber}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{solarPanel.generationCapacity}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{solarPanel.minVoltage}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{solarPanel.maxVoltage}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{solarPanel.conversionEfficiency}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">
+                                                {solarPanel.status ? (
+                                                    <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Active</span>
+                                                ) : (
+                                                    <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Inactive</span>
+                                                )}
                                             </td>
-                                            <td className="border px-4 py-2">
-                                                <button
-                                                    className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button"
-                                                    onClick={() => handleUpdate(solarPanel.id, 'solarPanel')}>
-                                                    Update
-                                                </button>
-                                            </td>
-                                            <td className="border px-4 py-2">
-                                                <button
-                                                    className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button"
-                                                    onClick={() => handleDelete(solarPanel.id, 'solarPanel')}>
-                                                    Delete
-                                                </button>
+                                            <td className="border px-6 py-4 whitespace-nowrap">
+                                                <div className="flex space-x-2">
+                                                    <button
+                                                        className="border px-6 py-3 text-left text-xs font-medium text-white-800 font-bold py-2 px-4 uppercase tracking-wider font-medium text-white bg-blue-600 rounded-md hover:bg-blue-500 focus:outline-none focus:shadow-outline-blue active:bg-blue-600 transition duration-150 ease-in-out"
+                                                        onClick={() => handleUpdate(solarPanel.id, 'chargingStation')}>
+                                                        Edit
+                                                    </button>
+                                                    <button
+                                                        className="border px-6 py-3 text-left text-xs font-medium text-white-800 font-bold py-2 px-4 uppercase tracking-wider font-medium text-white bg-red-600 rounded-md hover:bg-red-500 focus:outline-none focus:shadow-outline-red active:bg-red-600 transition duration-150 ease-in-out"
+                                                        onClick={() => handleDelete(solarPanel.id, 'station')}>
+                                                        Delete
+                                                    </button>
+                                                </div>
                                             </td>
                                         </tr>
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan="9" className="border px-4 py-2 text-center">No solar panels available</td>
+                                        <td colSpan="9" className="border px-6 py-4 whitespace-nowrap text-center">No solar panels available</td>
                                     </tr>
                                 )}
                             </tbody>
@@ -408,66 +431,73 @@ export default function ViewEntities() {
                 )}
 
                 {selectedTable === 'houses' && (
-                    <div className="w-full table-vehicles">
-                        <table className="table-auto w-full">
+                    <div className="w-full overflow-x-auto px-4">
+                        <table className="min-w-full divide-y divide-gray-200">
                             <thead>
-                                <tr>
-                                    <th className="px-4 py-2">#</th>
-                                    <th className="px-4 py-2">Door Number</th>
-                                    <th className="px-4 py-2">Connector Types</th>
-                                    <th className="px-4 py-2">HasSolarPanel</th>
-                                    <th className="px-4 py-2">Min Charging Power</th>
-                                    <th className="px-4 py-2">Max Charging Power</th>
-                                    <th className="px-4 py-2">Energy Stored</th>
-                                    <th className="px-4 py-2">Solar Panels</th>
-                                    <th className="px-4 py-2">Authorized Vehicles</th>
-                                    <th className="px-4 py-2">Latitude</th>
-                                    <th className="px-4 py-2">Longitude</th>
-                                    <th className="px-4 py-2">Update</th>
-                                    <th className="px-4 py-2">Delete</th>
+                                <tr className="border bg-gray-300">
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">#</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Door Number</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Connector Types</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">HasSolarPanel</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Min Charging Power</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Max Charging Power</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Energy Stored</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Solar Panels</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Authorized Vehicles</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Latitude</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Longitude</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Status</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {houses.length > 0 ? (
                                     houses.map((house, index) => (
                                         <tr key={house.id}>
-                                            <td className="border px-4 py-2">{index + 1}</td>
-                                            <td className="border px-4 py-2">{house.doorNumber}</td>
-                                            <td className="border px-4 py-2">{house.connectorTypeList?.join(', ')}</td>
-                                            <td className="border px-4 py-2">
+                                            <td className="border px-6 py-4 whitespace-nowrap">{index + 1}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{house.doorNumber}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{house.connectorTypeList?.join(', ')}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">
                                                 {house.hasSolarPanel ? "Active" : "Inactive"}
                                             </td>
-                                            <td className="border px-4 py-2">{house.minChargingPower}</td>
-                                            <td className="border px-4 py-2">{house.maxChargingPower}</td>
-                                            <td className="border px-4 py-2">{house.energyStored}</td>
-                                            <td className="border px-4 py-2">
+                                            <td className="border px-6 py-4 whitespace-nowrap">{house.minChargingPower}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{house.maxChargingPower}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{house.energyStored}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">
                                                 {house.solarPanelList?.map(solarPanel => `${solarPanel.modelNumber}`).join(', ')}
                                             </td>
-                                            <td className="border px-4 py-2">
+                                            <td className="border px-6 py-4 whitespace-nowrap">
                                                 {house.authorizedVehicleList?.map(vehicle => `${vehicle.registration}`).join(', ')}
                                             </td>
 
-                                            <td className="border px-4 py-2">{house.latitude}</td>
-                                            <td className="border px-4 py-2">{house.longitude}</td>
-                                            <td className="border px-4 py-2">
-                                                <button
-                                                    className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button"
-                                                    onClick={() => handleUpdate(house.id, 'house')}>
-                                                    Update
-                                                </button>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{house.latitude}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{house.longitude}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">
+                                                {house.status ? (
+                                                    <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Active</span>
+                                                ) : (
+                                                    <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Inactive</span>
+                                                )}
                                             </td>
-                                            <td className="border px-4 py-2">
-                                                <button
-                                                    className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button"
-                                                    onClick={() => handleDelete(house.id, 'house')}>
-                                                    Delete
-                                                </button>
+                                            <td className="border px-6 py-4 whitespace-nowrap">
+                                                <div className="flex space-x-2">
+                                                    <button
+                                                        className="border px-6 py-3 text-left text-xs font-medium text-white-800 font-bold py-2 px-4 uppercase tracking-wider font-medium text-white bg-blue-600 rounded-md hover:bg-blue-500 focus:outline-none focus:shadow-outline-blue active:bg-blue-600 transition duration-150 ease-in-out"
+                                                        onClick={() => handleUpdate(house.id, 'chargingStation')}>
+                                                        Edit
+                                                    </button>
+                                                    <button
+                                                        className="border px-6 py-3 text-left text-xs font-medium text-white-800 font-bold py-2 px-4 uppercase tracking-wider font-medium text-white bg-red-600 rounded-md hover:bg-red-500 focus:outline-none focus:shadow-outline-red active:bg-red-600 transition duration-150 ease-in-out"
+                                                        onClick={() => handleDelete(house.id, 'station')}>
+                                                        Delete
+                                                    </button>
+                                                </div>
                                             </td>
                                         </tr>
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan="9" className="border px-4 py-2 text-center">No houses available</td>
+                                        <td colSpan="9" className="border px-6 py-4 whitespace-nowrap text-center">No houses available</td>
                                     </tr>
                                 )}
                             </tbody>
@@ -476,43 +506,48 @@ export default function ViewEntities() {
                 )}
 
                 {selectedTable === 'experiences' && (
-                    <div className="w-full table-vehicles">
-                        <table className="table-auto w-full">
+                    <div className="w-full overflow-x-auto px-4">
+                        <table className="min-w-full divide-y divide-gray-200">
                             <thead>
-                                <tr>
-                                    <th className="px-4 py-2">#</th>
-                                    <th className="px-4 py-2">Vehicle</th>
-                                    <th className="px-4 py-2">Charging Station</th>
-                                    <th className="px-4 py-2">Battery</th>
-                                    <th className="px-4 py-2">Solar Panel</th>
-                                    <th className="px-4 py-2">Feedback</th>
-                                    <th className="px-4 py-2">Delete</th>
+                                <tr className="border bg-gray-300">
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">#</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Vehicle</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Charging Station</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Battery</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Solar Panel</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Feedback</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {experiences.length > 0 ? (
                                     experiences.map((experience, index) => (
                                         <tr key={experience.id}>
-                                            <td className="border px-4 py-2">{index + 1}</td>
-                                            <td className="border px-4 py-2">
+                                            <td className="border px-6 py-4 whitespace-nowrap">{index + 1}</td>
+
+                                            <td className="border px-6 py-4 whitespace-nowrap">
                                                 {experience.vehicle ? experience.vehicle.brand + experience.vehicle.model : 'N/A'}
                                             </td>
-                                            <td className="border px-4 py-2">
+                                            <td className="border px-6 py-4 whitespace-nowrap">
                                                 {experience.chargingStation ? experience.chargingStation.locationType : 'N/A'}
                                             </td>
-                                            <td className="border px-4 py-2">
+                                            <td className="border px-6 py-4 whitespace-nowrap">
                                                 {experience.battery ? experience.battery.modelNumber : 'N/A'}
                                             </td>
-                                            <td className="border px-4 py-2">
+                                            <td className="border px-6 py-4 whitespace-nowrap">
                                                 {experience.solarPanel ? experience.solarPanel.modelNumber : 'N/A'}
                                             </td>
-                                            <td className="border px-4 py-2">
-                                                {experience.feedback ? "Positive" : "Negative"}
+                                            <td className="border px-6 py-4 whitespace-nowrap">
+                                                {experience.feedback ? (
+                                                    <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Positive</span>
+                                                ) : (
+                                                    <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Negative</span>
+                                                )}
                                             </td>
-                                            <td className="border px-4 py-2">
+                                            <td className="border px-6 py-4 whitespace-nowrap">
                                                 <button
-                                                    className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button"
-                                                    onClick={() => handleDelete(experience.id, 'experience')}>
+                                                    className="border px-6 py-3 text-left text-xs font-medium text-white-800 font-bold py-2 px-4 uppercase tracking-wider font-medium text-white bg-red-600 rounded-md hover:bg-red-500 focus:outline-none focus:shadow-outline-red active:bg-red-600 transition duration-150 ease-in-out"
+                                                    onClick={() => handleDelete(experience.id, 'station')}>
                                                     Delete
                                                 </button>
                                             </td>
@@ -520,7 +555,7 @@ export default function ViewEntities() {
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan="9" className="border px-4 py-2 text-center">No experiences available</td>
+                                        <td colSpan="9" className="border px-6 py-4 whitespace-nowrap text-center">No experiences available</td>
                                     </tr>
                                 )}
                             </tbody>
@@ -529,33 +564,33 @@ export default function ViewEntities() {
                 )}
 
                 {selectedTable === 'requests' && (
-                    <div className="w-full table-vehicles">
-                        <table className="table-auto w-full">
+                    <div className="w-full overflow-x-auto px-4">
+                        <table className="min-w-full divide-y divide-gray-200">
                             <thead>
-                                <tr>
-                                    <th className="px-4 py-2">#</th>
-                                    <th className="px-4 py-2">Request Type</th>
-                                    <th className="px-4 py-2">Distance</th>
-                                    <th className="px-4 py-2">Battery</th>
-                                    <th className="px-4 py-2">Vehicle</th>
-                                    <th className="px-4 py-2">Request Date</th>
-                                    <th className="px-4 py-2">Delete</th>
+                                <tr className="border bg-gray-300">
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">#</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Request Type</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Distance</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Battery</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Vehicle</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Request Date</th>
+                                    <th className="border px-6 py-3 text-left text-xs font-medium text-gray-800 font-bold py-2 px-4 uppercase tracking-wider">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {requests.length > 0 ? (
                                     requests.map((request, index) => (
                                         <tr key={request.id}>
-                                            <td className="border px-4 py-2">{index + 1}</td>
-                                            <td className="border px-4 py-2">{request.requestType}</td>
-                                            <td className="border px-4 py-2">{request.distance}</td>
-                                            <td className="border px-4 py-2">
+                                            <td className="border px-6 py-4 whitespace-nowrap">{index + 1}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{request.requestType}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">{request.distance}</td>
+                                            <td className="border px-6 py-4 whitespace-nowrap">
                                                 {request.battery ? request.battery.modelNumber : 'N/A'}
                                             </td>
-                                            <td className="border px-4 py-2">
+                                            <td className="border px-6 py-4 whitespace-nowrap">
                                                 {request.vehicle ? request.vehicle.brand : 'N/A'}
                                             </td>
-                                            <td className="border px-4 py-2">
+                                            <td className="border px-6 py-4 whitespace-nowrap">
                                                 {new Date(request.requestTime).toLocaleString('en-GB', {
                                                     day: '2-digit',
                                                     month: '2-digit',
@@ -565,10 +600,10 @@ export default function ViewEntities() {
                                                     hour12: false,
                                                 })}
                                             </td>
-                                            <td className="border px-4 py-2">
+                                            <td className="border px-6 py-4 whitespace-nowrap">
                                                 <button
-                                                    className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button"
-                                                    onClick={() => handleDelete(request.id, 'request')}>
+                                                    className="border px-6 py-3 text-left text-xs font-medium text-white-800 font-bold py-2 px-4 uppercase tracking-wider font-medium text-white bg-red-600 rounded-md hover:bg-red-500 focus:outline-none focus:shadow-outline-red active:bg-red-600 transition duration-150 ease-in-out"
+                                                    onClick={() => handleDelete(request.id, 'station')}>
                                                     Delete
                                                 </button>
                                             </td>
@@ -577,7 +612,7 @@ export default function ViewEntities() {
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan="9" className="border px-4 py-2 text-center">No requests available</td>
+                                        <td colSpan="9" className="border px-6 py-4 whitespace-nowrap text-center">No requests available</td>
                                     </tr>
                                 )}
                             </tbody>

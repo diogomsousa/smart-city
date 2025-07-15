@@ -25,115 +25,140 @@ export default function BatteryForm({ battery, updateBattery }) {
                     value={modelNumber}
                 />
             </div>
-            <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="storageCapacity">
-                    Storage Capacity (kWh)
-                </label>
-                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    type="text"
-                    placeholder="Storage Capacity"
-                    name="storageCapacity"
-                    onChange={handleChangeBattery}
-                    value={storageCapacity}
-                />
+
+            <div className="flex gap-4">
+                <div className="w-1/2 mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="storageCapacity">
+                        Storage Capacity (kWh)
+                    </label>
+                    <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                        type="number"
+                        placeholder="000"
+                        name="storageCapacity"
+                        onChange={handleChangeBattery}
+                        value={storageCapacity}
+                    />
+                </div>
+                <div className="w-1/2 mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="stateOfCharge">
+                        State of Charge (%)
+                    </label>
+                    <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                        type="number"
+                        placeholder="00"
+                        name="stateOfCharge"
+                        onChange={handleChangeBattery}
+                        value={stateOfCharge}
+                    />
+                </div>
             </div>
-            <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="stateOfCharge">
-                    State of Charge (%)
-                </label>
-                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    type="text"
-                    placeholder="State of Charge"
-                    name="stateOfCharge"
-                    onChange={handleChangeBattery}
-                    value={stateOfCharge}
-                />
+
+            <div className="flex gap-4">
+                <div className="w-1/2 mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="minVoltage">
+                        Min Voltage Supported (V)
+                    </label>
+                    <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                        type="number"
+                        placeholder="000"
+                        name="minVoltage"
+                        onChange={handleChangeBattery}
+                        value={minVoltage} />
+                </div>
+                <div className="w-1/2 mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="maxVoltage">
+                        Max Voltage Supported (V)
+                    </label>
+                    <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                        type="number"
+                        placeholder="000"
+                        name="maxVoltage"
+                        onChange={handleChangeBattery}
+                        value={maxVoltage}
+                    />
+                </div>
             </div>
-            <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="minVoltage">
-                    Min Voltage Supported (V)
-                </label>
-                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    type="text"
-                    placeholder="Min Voltage"
-                    name="minVoltage"
-                    onChange={handleChangeBattery}
-                    value={minVoltage}
-                />
+            <div className="flex gap-4">
+                <div className="w-1/2 mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="maxPowerRange">
+                        Min Power Range (W)
+                    </label>
+                    <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                        type="number"
+                        placeholder="000"
+                        name="minPowerRange"
+                        onChange={handleChangeBattery}
+                        value={minPowerRange}
+                    />
+                </div>
+                <div className="w-1/2 mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="maxPowerRange">
+                        Max Power Range (W)
+                    </label>
+                    <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                        type="number"
+                        placeholder="000"
+                        name="maxPowerRange"
+                        onChange={handleChangeBattery}
+                        value={maxPowerRange}
+                    />
+                </div>
+                <div className="w-1/2 mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="status">
+                        Status
+                    </label>
+                    <div className='flex gap-6'>
+                        <label className="flex items-center">
+                            <input
+                                type="radio"
+                                name="statusActive"
+                                value={status}
+                                checked={status == true}
+                                onChange={handleChangeBattery}
+                                className="mr-2"
+                            />
+                            Active
+                        </label>
+                        <label className="flex items-center">
+                            <input
+                                type="radio"
+                                name="statusInactive"
+                                value={status}
+                                checked={status == false}
+                                onChange={handleChangeBattery}
+                                className="mr-2"
+                            />
+                            Inactive
+                        </label>
+                    </div>
+                </div>
             </div>
-            <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="maxVoltage">
-                    Max Voltage Supported (V)
-                </label>
-                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    type="text"
-                    placeholder="Max Voltage"
-                    name="maxVoltage"
-                    onChange={handleChangeBattery}
-                    value={maxVoltage}
-                />
-            </div>
-            <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="minPowerRange">
-                    Min Power Range (W)
-                </label>
-                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    type="text"
-                    placeholder="Min Power Range"
-                    name="minPowerRange"
-                    onChange={handleChangeBattery}
-                    value={minPowerRange}
-                />
-            </div>
-            <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="maxPowerRange">
-                    Max Power Range (W)
-                </label>
-                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    type="text"
-                    placeholder="Max Voltage"
-                    name="maxPowerRange"
-                    onChange={handleChangeBattery}
-                    value={maxPowerRange}
-                />
-            </div>
-            <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="status">
-                    Status
-                </label>
-                <select
-                    className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    name="status"
-                    onChange={handleChangeBattery}
-                    value={status}
-                >
-                    <option value="true">Active</option>
-                    <option value="false">Inactive</option>
-                </select>
-            </div>
-            <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="latitude">
-                    Latitude
-                </label>
-                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    type="text"
-                    placeholder="Latitude"
-                    name="latitude"
-                    onChange={handleChangeBattery}
-                    value={latitude}
-                />
-            </div>
-            <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="longitude">
-                    Longitude
-                </label>
-                <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    type="text"
-                    placeholder="longitude"
-                    name="longitude"
-                    onChange={handleChangeBattery}
-                    value={longitude}
-                />
+
+            <div className="flex gap-4">
+                <div className="w-1/2 mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="latitude">
+                        Latitude
+                    </label>
+                    <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                        type="number"
+                        placeholder="0.00"
+                        name="latitude"
+                        onChange={handleChangeBattery}
+                        value={latitude}
+                    />
+                </div>
+                <div className="w-1/2 mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="longitude">
+                        Longitude
+                    </label>
+                    <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                        type="number"
+                        placeholder="0.00"
+                        name="longitude"
+                        onChange={handleChangeBattery}
+                        value={longitude}
+                    />
+                </div>
             </div>
 
         </div>

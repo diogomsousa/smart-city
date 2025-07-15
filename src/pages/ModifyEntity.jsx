@@ -54,6 +54,7 @@ export default function ModifyEntity() {
         thermalSystem: "",
         connectorType: "",
         chargingBehavior: "",
+        status: true,
         longitude: 0,
         latitude: 0
     });
@@ -95,6 +96,7 @@ export default function ModifyEntity() {
         authorizedVehicleList: [],
         solarPanelList: [],
         energyStored: 0,
+        status: true,
         longitude: 0,
         latitude: 0
     });
@@ -147,10 +149,10 @@ export default function ModifyEntity() {
     const validateForm = (entity) => {
         switch (entity) {
             case 'vehicle':
-                return vehicle.registration && vehicle.brand && vehicle.model && vehicle.portLocation && vehicle.connectorType && vehicle.thermalSystem && vehicle.chargingBehavior;
+                return vehicle.registration && vehicle.brand && vehicle.model && vehicle.portLocation && vehicle.connectorType && vehicle.thermalSystem && vehicle.chargingBehavior && vehicle.status;
             case 'chargingStation':
                 return chargingStation.locationType && chargingStation.zipCode && chargingStation.city && chargingStation.chargingStandard && chargingStation.voltageSupported
-                    && chargingStation.energyDelivered && chargingStation.minPowerRange && chargingStation.maxPowerRange && chargingStation.connectorTypeList && chargingStation.paymentModel
+                    && chargingStation.energyDelivered && chargingStation.minPowerRange && chargingStation.maxPowerRange && chargingStation.connectorTypeList && chargingStation.paymentModel && chargingStation.status
                     && chargingStation.longitude && chargingStation.latitude;
             case 'battery':
                 return battery.modelNumber && battery.storageCapacity && battery.stateOfCharge && battery.minVoltage && battery.maxVoltage && battery.minPowerRange && battery.maxPowerRange
@@ -160,7 +162,7 @@ export default function ModifyEntity() {
                     && solarPanel.longitude && solarPanel.latitude;
             case 'house':
                 return house.doorNumber && house.connectorTypeList && house.hasSolarPanel && house.minChargingPower && house.maxChargingPower && house.authorizedVehicleList
-                    && house.solarPanelList && house.energyStored && house.latitude && house.longitude;
+                    && house.solarPanelList && house.energyStored && house.status && house.latitude && house.longitude;
             default:
                 return false;
         }
@@ -322,7 +324,7 @@ export default function ModifyEntity() {
                             {renderForm()}
                             <div className="button-container flex justify-center mt-4">
                                 {flagFormType === 'create' && (
-                                    <button className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline button-add-form"
+                                    <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l button-add-form"
                                         type="submit">
                                         Add {filter.charAt(0).toUpperCase() + filter.slice(1).replace(/([A-Z])/g, ' $1').trim()}
                                     </button>

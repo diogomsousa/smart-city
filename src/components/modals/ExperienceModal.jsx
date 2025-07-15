@@ -216,17 +216,13 @@ export default function ExperienceModal({ isOpen, closeExperienceModal, vehicles
                     </div>
 
                     <div className="experienceModal-buttons flex justify-end gap-4 mt-4">
-                        <button
+                        <button className="button-details-experienceModal bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
                             type="button"
-                            className="cancel-experienceModal bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
-                            onClick={closeExperienceModal}
-                        >
+                            onClick={closeExperienceModal}>
                             Cancel
                         </button>
-                        <button
-                            type="submit"
-                            className="submit-experienceModal bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
-                        >
+                        <button className="button-details-experienceModal bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                            type="submit">
                             Submit
                         </button>
                     </div>
