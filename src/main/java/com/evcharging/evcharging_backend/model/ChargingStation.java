@@ -1,7 +1,10 @@
 package com.evcharging.evcharging_backend.model;
 
+import com.evcharging.evcharging_backend.enums.ConnectorType;
 import jakarta.persistence.*;
 import lombok.Data;
+
+import java.util.List;
 
 @Entity
 @Data
@@ -19,7 +22,13 @@ public class ChargingStation {
     private int energyDelivered;
     private Double minPowerRange;
     private Double maxPowerRange;
-    private String connectorType;
+    private boolean status;
+
+    @ElementCollection(targetClass = ConnectorType.class)
+    @CollectionTable(name = "station_connector_types", joinColumns = @JoinColumn(name = "station_id"))
+    @Column(name = "connector_type")
+    @Enumerated(EnumType.STRING)
+    private List<ConnectorType> connectorTypeList;
     private String paymentModel;
     private Double longitude;
     private Double latitude;

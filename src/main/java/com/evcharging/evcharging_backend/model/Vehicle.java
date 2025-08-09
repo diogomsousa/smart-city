@@ -12,6 +12,8 @@ public class Vehicle {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    private String registration;
     private String brand;
     private String model;
     private String portLocation;
@@ -21,4 +23,5 @@ public class Vehicle {
     private String chargingBehavior;
     private Double longitude;
     private Double latitude;
+    private boolean status;
 }

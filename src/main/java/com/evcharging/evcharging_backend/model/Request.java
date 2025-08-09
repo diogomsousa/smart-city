@@ -1,10 +1,12 @@
 package com.evcharging.evcharging_backend.model;
 
 
+
 import jakarta.persistence.*;
 import lombok.Data;
 
 import java.util.Date;
+import java.util.List;
 
 @Entity
 @Data
@@ -20,16 +22,25 @@ public class Request {
 
     private Date requestTime;
 
-    //ªª Battery ªª
+    @Lob
+    @Column(name = "vehicleSnapshot")
+    private String vehicleSnapshot;
 
-    @ManyToOne
-    @JoinColumn(name = "battery_id", nullable = true)
-    private Battery battery;
+    @Lob
+    @Column(name = "batterySnapshot")
+    private String batterySnapshot;
 
-    //ªª Vehicle ªª
+    @Lob
+    @Column(name = "targetHouseSnapshot")
+    private String targetHouseSnapshot;
 
-    @ManyToOne
-    @JoinColumn(name = "vehicle_id", nullable = true)
-    private Vehicle vehicle;
+    @Lob
+    @Column(name = "targetChargingStationSnapshot")
+    private String targetChargingStationSnapshot;
+
+    @Lob
+    @Column(name = "targetSolarPanelSnapshot")
+    private String targetSolarPanelSnapshot;
+
 
 }
