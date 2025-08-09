@@ -1,0 +1,29 @@
+
+services:
+  db:
+    container_name: postgres_container
+    image: diogovsc12/postgres
+    restart: always
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: evcharging
+    ports:
+      - "5433:5432"
+    volumes:
+      - main_postgres_data:/var/lib/postgresql/data
+
+  pgadmin:
+    container_name: pgadmin4_container
+    image: diogovsc12/pgadmin
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: root
+    ports:
+      - "5050:80"
+    depends_on:
+      - db
+
+volumes:
+  main_postgres_data:
