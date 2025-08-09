@@ -1,0 +1,186 @@
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: #f0f0f0;
+}
+
+.App {
+  display: flex;
+  padding: 20px;
+  height: 100vh;
+}
+
+
+.sidebar {
+  width: 300px;
+  background-color: #ffffff;
+  padding: 15px;
+  padding-bottom: 15px;
+  border-radius: 8px;
+  box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  height: auto;
+  margin: 10px;
+}
+
+
+
+
+
+/* Carbon filter section */
+.carbon-filter {
+  margin-top: 15px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #ddd;
+  width: 100%;
+}
+
+/* Slider style adjustments */
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  border-radius: 5px;
+  background: #d3d3d3;
+  outline: none;
+  opacity: 0.7;
+  transition: opacity 0.15s ease-in-out;
+}
+
+.slider:hover {
+  opacity: 1;
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #4CAF50;
+  cursor: pointer;
+}
+
+.slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #4CAF50;
+  cursor: pointer;
+}
+
+.range-values {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+}
+
+.range-values span {
+  font-size: 12px;
+  color: #555;
+}
+
+/* Button container and action button styles */
+.button-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+}
+
+.action-button {
+  padding: 10px 10px;
+  font-size: 16px;
+  background-color: #ffffff;
+  color: #000000;
+  border: 1px solid #cccccc;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+
+.action-button:last-child {
+  margin-bottom: 0;
+}
+
+.action-button:hover {
+  background-color: #f0f0f0;
+}
+
+/* Node styling */
+.node {
+  fill: #1f78b4;
+  stroke: #fff;
+  stroke-width: 2px;
+}
+
+.node.highlighted {
+  stroke: #000;
+  stroke-width: 3px;
+  stroke-dasharray: 4;
+}
+
+/* Sidebar button and button-container styling */
+.button-sidebar {
+  gap: 1px;
+  padding: 2px;
+}
+
+.button-sidebar-container {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.back-default-button {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 20px;
+}
+
+.region-sidebar-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* Full-width for certain elements */
+.col-span-2 {
+  grid-column: span 2;
+}
+
+/* Form item styling */
+.mb-4 {
+  margin-bottom: 16px;
+}
+
+/* Link Sidebar styling */
+.link-sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 250px;
+  /* Reduced width of link sidebar */
+  height: 100%;
+  background-color: #fff;
+  padding: 20px;
+  box-shadow: -2px 0 5px rgba(0, 0, 0, 0.1);
+  z-index: 10;
+  overflow-y: auto;
+}
+
+.link-sidebar .sidebar-content {
+  font-size: 16px;
+}
+
+.no-link-selected {
+  font-size: 18px;
+  color: #aaa;
+  text-align: center;
+  margin-top: 50px;
+}

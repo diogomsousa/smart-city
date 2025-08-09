@@ -1,0 +1,131 @@
+.filters-section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 20px;
+    padding: 10px 0;
+    background-color: #f9f9f9;
+}
+
+.form-section {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    /* Align form to the top instead of centering vertically */
+    width: 100%;
+    /* Remove space above form */
+}
+
+.add-entity-filters {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 80%;
+    max-width: 400px;
+    padding: 10px;
+    margin: 0 auto;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.add-entity-filters .flex {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+}
+
+.add-entity-filters .flex div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.add-entity-filters input[type="radio"] {
+    margin: 0;
+    padding: 0;
+}
+
+.add-entity-filters label {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.add-entity-filters-container {
+    display: flex;
+    justify-content: center;
+    width: 80%;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+
+.add-entity-filters-container .flex {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 20px;
+    width: auto;
+}
+
+.add-entity-filters-container .flex div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.form-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: auto;
+    max-width: none;
+    box-sizing: border-box;
+}
+
+.form-container .w-full.max-w-xs {
+    width: 100%;
+    max-width: 1000px;
+}
+
+.form-container .w-full.max-w-xs form {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+}
+
+.button-add-form {
+    width: 100%;
+    padding: 12px 0;
+    font-size: 1.2rem;
+    text-align: center;
+}
+
+.vehicle-form-container {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.charging-form-container {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.button-container {
+    flex-shrink: 0;
+}
+
+button.button-add-form {
+    width: 100%;
+    padding: 12px 0;
+    font-size: 1.2rem;
+    text-align: center;
+    margin-top: 10px;
+}
