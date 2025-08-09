@@ -9,61 +9,36 @@ body {
   display: flex;
   padding: 20px;
   height: 100vh;
-  /* Preenche toda a altura da tela */
 }
 
+
 .sidebar {
-  width: 250px;
+  width: 300px;
   background-color: #ffffff;
-  padding: 20px;
-  padding-bottom: 20px;
-  /* Define o espaçamento inferior da sidebar */
+  padding: 15px;
+  padding-bottom: 15px;
   border-radius: 8px;
   box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  /* Alinha os itens à esquerda */
   height: auto;
-  /* Ajusta a altura automaticamente */
+  margin: 10px;
 }
 
-.checkbox-container {
-  width: 100%;
-}
 
-.filter-card {
-  margin-bottom: 20px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid #ddd;
-  width: 100%;
-}
 
-.filter-card:last-child {
-  border-bottom: none;
-}
 
-.filter-card h2 {
-  margin-bottom: 10px;
-  font-size: 14px;
-  /* Tamanho menor para o título do filtro */
-}
 
-.filter-card label {
-  display: block;
-  margin-bottom: 8px;
-  /* Espaçamento menor entre os labels */
-  font-size: 12px;
-  /* Tamanho menor para o texto dos labels */
-}
-
+/* Carbon filter section */
 .carbon-filter {
-  margin-top: 20px;
-  padding-bottom: 20px;
+  margin-top: 15px;
+  padding-bottom: 15px;
   border-bottom: 1px solid #ddd;
   width: 100%;
 }
 
+/* Slider style adjustments */
 .slider {
   -webkit-appearance: none;
   appearance: none;
@@ -109,12 +84,12 @@ body {
   color: #555;
 }
 
+/* Button container and action button styles */
 .button-container {
   width: 100%;
   display: flex;
   flex-direction: column;
   margin-top: auto;
-  /* Coloca o espaço restante acima dos botões */
 }
 
 .action-button {
@@ -130,49 +105,30 @@ body {
 
 .action-button:last-child {
   margin-bottom: 0;
-  /* Remove margem inferior do último botão */
 }
 
 .action-button:hover {
   background-color: #f0f0f0;
 }
 
-.graph-container {
-  flex: 1;
-  /* Ocupa todo o espaço restante */
-  display: flex;
-  justify-content: center;
-  /* Centraliza o conteúdo horizontalmente */
-  align-items: center;
-  /* Centraliza o conteúdo verticalmente */
-  overflow: hidden;
-  /* Evita que o gráfico vaze para fora do container */
-}
-
+/* Node styling */
 .node {
   fill: #1f78b4;
-  /* Cor de preenchimento padrão dos nós */
   stroke: #fff;
-  /* Cor do contorno dos nós */
   stroke-width: 2px;
-  /* Largura do contorno dos nós */
 }
 
 .node.highlighted {
   stroke: #000;
-  /* Cor do contorno dos nós quando destacados */
   stroke-width: 3px;
-  /* Largura do contorno dos nós quando destacados */
   stroke-dasharray: 4;
-  /* Estilo da linha tracejada para nós destacados */
 }
 
-
+/* Sidebar button and button-container styling */
 .button-sidebar {
   gap: 1px;
   padding: 2px;
 }
-
 
 .button-sidebar-container {
   display: flex;
@@ -180,10 +136,51 @@ body {
   gap: 5px;
 }
 
-
 .back-default-button {
   display: flex;
   flex-direction: column;
   gap: 5px;
   margin: 20px;
+}
+
+.region-sidebar-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* Full-width for certain elements */
+.col-span-2 {
+  grid-column: span 2;
+}
+
+/* Form item styling */
+.mb-4 {
+  margin-bottom: 16px;
+}
+
+/* Link Sidebar styling */
+.link-sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 250px;
+  /* Reduced width of link sidebar */
+  height: 100%;
+  background-color: #fff;
+  padding: 20px;
+  box-shadow: -2px 0 5px rgba(0, 0, 0, 0.1);
+  z-index: 10;
+  overflow-y: auto;
+}
+
+.link-sidebar .sidebar-content {
+  font-size: 16px;
+}
+
+.no-link-selected {
+  font-size: 18px;
+  color: #aaa;
+  text-align: center;
+  margin-top: 50px;
 }
