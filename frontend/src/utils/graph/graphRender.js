@@ -36,6 +36,8 @@ const graphRender = (svg, nodes, filteredLinks, width, height, onNodeClick, onLi
         .attr('class', 'node')
         .attr('r', d => 10)
         .style('fill', d => d.color)
+        .style('stroke', '#fff')        // stroke directly
+        .style('stroke-width', 2)
         .call(d3.drag()
             .on('start', dragStarted)
             .on('drag', dragged)

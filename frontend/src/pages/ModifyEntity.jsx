@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import '../styles/pages/ModifyEntity.css';
 import VehicleForm from '../components/forms/VehicleForm';
 import ChargingStationForm from '../components/forms/ChargingStationForm';
 import BatteryForm from '../components/forms/BatteryForm';
@@ -284,61 +283,58 @@ export default function ModifyEntity() {
             <div>
                 <button
                     onClick={() => navigate('/')}
-                    className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button">
+                    className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l flex flex-col gap-[5px] m-5">
                     Back
                 </button>
             </div>
 
             {/* Filters Section */}
             {flagFormType === 'create' && (
-                < div className="filters-section">
-                    <div className="add-entity-filters-container">
-                        <div className="flex">
-                            {["house", "vehicle", "chargingStation", "battery", "solarPanel"].map((entity) => (
-                                <div key={entity} className="flex items-center me-4">
-                                    <input
-                                        type="radio"
-                                        value={entity}
-                                        name="inline-radio-group"
-                                        checked={filter === entity}
-                                        onChange={() => setFilter(entity)}
-                                        className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                                    />
-                                    <label className="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">
-                                        {entity.charAt(0).toUpperCase() + entity.slice(1).replace(/([A-Z])/g, ' $1').trim()}
-                                    </label>
-                                </div>
-                            ))}
-                        </div>
+                <div className="flex justify-center items-center w-full max-w-xl mx-auto mb-5 py-3 bg-gray-100">
+                    <div className="flex justify-start items-center gap-5 w-auto">
+                        {["house", "vehicle", "chargingStation", "battery", "solarPanel"].map((entity) => (
+                            <div key={entity} className="flex items-center gap-2 whitespace-nowrap">
+                                <input
+                                    type="radio"
+                                    value={entity}
+                                    name="inline-radio-group"
+                                    checked={filter === entity}
+                                    onChange={() => setFilter(entity)}
+                                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 focus:ring-2"
+                                />
+                                <label className="text-sm font-medium text-gray-900">
+                                    {entity.charAt(0).toUpperCase() + entity.slice(1).replace(/([A-Z])/g, ' $1').trim()}
+                                </label>
+                            </div>
+                        ))}
                     </div>
                 </div>
-            )
-            }
+            )}
+
 
 
             {/* Form Section */}
-            <div className="form-section">
-                <div className="form-container">
-                    <div className="w-full max-w-xs">
-                        <form onSubmit={onSubmit} className="bg-white shadow-md rounded px-8 pt-6 pb-8 mb-4 flex flex-col h-full">
-                            {renderForm()}
-                            <div className="button-container flex justify-center mt-4">
-                                {flagFormType === 'create' && (
-                                    <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l button-add-form"
-                                        type="submit">
-                                        Add {filter.charAt(0).toUpperCase() + filter.slice(1).replace(/([A-Z])/g, ' $1').trim()}
-                                    </button>
-                                )}
+            <div className="flex justify-center items-start w-full px-2 md:px-4 lg:px-8">
+                <div className="flex flex-col justify-center items-center w-full box-border">
+                    <form className="bg-white shadow-md rounded px-8 pt-6 pb-8 mb-4 flex flex-col justify-between h-full"
+                        onSubmit={onSubmit}>
+                        {renderForm()}
+                        <div className="flex justify-center mt-4">
+                            {flagFormType === 'create' && (
+                                <button type="submit"
+                                    className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l">
+                                    Add {filter.charAt(0).toUpperCase() + filter.slice(1).replace(/([A-Z])/g, ' $1').trim()}
+                                </button>
+                            )}
 
-                                {flagFormType === 'update' && (
-                                    <button className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline button-add-form"
-                                        type="submit">
-                                        Update {filter.charAt(0).toUpperCase() + filter.slice(1).replace(/([A-Z])/g, ' $1').trim()}
-                                    </button>
-                                )}
-                            </div>
-                        </form>
-                    </div>
+                            {flagFormType === 'update' && (
+                                <button type="submit"
+                                    className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    Update {filter.charAt(0).toUpperCase() + filter.slice(1).replace(/([A-Z])/g, ' $1').trim()}
+                                </button>
+                            )}
+                        </div>
+                    </form>
                 </div>
             </div>
 

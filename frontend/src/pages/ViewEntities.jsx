@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import '../styles/pages/ViewEntities.css';
 import { useNavigate } from 'react-router-dom';
 import { fetchChargingStations, deleteChargingStation } from "../services/chargingStations";
 import { fetchVehicles, deleteVehicle } from "../services/vehicles";
@@ -128,7 +127,7 @@ export default function ViewEntities() {
             <div>
                 <button
                     onClick={handleBackToHome}
-                    className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l back-default-button">
+                    className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-l flex flex-col gap-[5px] m-5">
                     Back
                 </button>
             </div>

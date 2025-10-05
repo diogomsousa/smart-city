@@ -1,5 +1,4 @@
 import React from 'react';
-import '../../styles/sidebars/LinkSidebar.css';
 
 const LinkSidebar = ({ selectedLink, setShowSidebar, vehicles, chargingStations, batteries, solarPanels, experiences }) => {
     const renderSidebarContent = () => {
@@ -45,7 +44,7 @@ const LinkSidebar = ({ selectedLink, setShowSidebar, vehicles, chargingStations,
             }
 
             return (
-                <div className="sidebar-content">
+                <div className="h-full">
                     <br />
                     <h2 className="text-lg font-bold text-gray-800 dark:text-white">Link Information</h2>
                     <br />
@@ -99,13 +98,13 @@ const LinkSidebar = ({ selectedLink, setShowSidebar, vehicles, chargingStations,
                 </div>
             );
         } else {
-            return <div className="no-link-selected">Select a link to view details</div>;
+            return <div className="text-[18px] text-gray-400 text-center mt-12">Select a link to view details</div>;
         }
     };
 
     return (
         <div>
-            <div className="link-sidebar">
+            <div className="bg-white rounded-lg p-4 w-72 h-[30vh] shadow-md mt-5 overflow-y-auto">
                 {/* Back Button */}
                 <button
                     onClick={() => setShowSidebar(false)}

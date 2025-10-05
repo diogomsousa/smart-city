@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import '../../styles/modals/RequestModal.css';
+import '../../App.css';
 import { postRequest } from "../../services/requests";
 import { haversineDistance } from '../../utils/graph/graphUtils';
 import DatePicker from "react-datepicker";
@@ -199,8 +199,8 @@ const RequestModal = ({ isOpen, closeRequestModal, setLatestRequest, vehicles, b
     };
 
     return (
-        <div className="requestModal-overlay">
-            <div className="requestModal-content">
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-[1000]">
+            <div className="bg-white p-5 rounded-lg w-[700px] shadow-[0_4px_8px_rgba(0,0,0,0.2)] z-[1010]">
                 <form onSubmit={handleSubmit}>
                     <div className="mb-4">
                         <label className="block text-gray-700 text-sm font-bold mb-2">
@@ -295,7 +295,7 @@ const RequestModal = ({ isOpen, closeRequestModal, setLatestRequest, vehicles, b
                             type="range"
                             id="distance"
                             name="distance"
-                            className="w-full accent-indigo-600 capacity-container"
+                            className="w-full accent-indigo-600"
                             min="1"
                             max="200"
                             value={request.distance || 0}
@@ -324,24 +324,21 @@ const RequestModal = ({ isOpen, closeRequestModal, setLatestRequest, vehicles, b
                     </div>
 
 
-                    <div className="requestModal-buttons flex justify-end gap-4 mt-4">
+                    <div className="flex justify-end gap-4 mt-5">
                         <button
                             type="button"
-                            className="cancel-requestModal bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
-                            onClick={closeRequestModal}
-                        >
+                            className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded focus:outline-none focus:ring-2 focus:ring-gray-500"
+                            onClick={closeRequestModal}>
                             Cancel
                         </button>
-                        <button
-                            type="submit"
-                            className="submit-requestModal bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
-                        >
+                        <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded focus:outline-none focus:ring-2 focus:ring-gray-500"
+                            type="submit">
                             Submit
                         </button>
                     </div>
                 </form>
-            </div>
-        </div>
+            </div >
+        </div >
     );
 };
 

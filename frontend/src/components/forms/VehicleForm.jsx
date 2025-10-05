@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import '../../styles/forms/VehicleForm.css';
 import { fetchConnectorTypes } from '../../services/connectorTypes';
 
 export default function VehicleForm({ vehicle, updateVehicle }) {

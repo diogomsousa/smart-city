@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import '../../styles/modals/ExperienceModal.css';
 import { postExperience } from "../../services/experiences";
 
 export default function ExperienceModal({ isOpen, closeExperienceModal, vehicles, batteries, chargingStations, solarPanels, onPostSuccess }) {
@@ -85,13 +84,13 @@ export default function ExperienceModal({ isOpen, closeExperienceModal, vehicles
 
 
     return (
-        <div className='experienceModal-overlay'>
-            <div className='experienceModal-content'>
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-[1000]">
+            <div className="bg-white p-5 rounded-lg w-[700px] shadow-[0_4px_8px_rgba(0,0,0,0.2)] z-[1010]">
                 <form onSubmit={handleSubmit}>
 
                     {/* Experience Type Filter */}
-                    <div className='mb-4'>
-                        <label className='block text-gray-700 text-sm font-bold mb-2'>
+                    <div className="mb-4">
+                        <label className="block text-gray-700 text-sm font-bold mb-2">
                             Experience Type
                         </label>
                         <div className="flex items-center">
@@ -215,13 +214,13 @@ export default function ExperienceModal({ isOpen, closeExperienceModal, vehicles
                         </select>
                     </div>
 
-                    <div className="experienceModal-buttons flex justify-end gap-4 mt-4">
-                        <button className="button-details-experienceModal bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                    <div className="flex justify-end gap-4 mt-5">
+                        <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded focus:outline-none focus:ring-2 focus:ring-gray-500"
                             type="button"
                             onClick={closeExperienceModal}>
                             Cancel
                         </button>
-                        <button className="button-details-experienceModal bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                        <button className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded focus:outline-none focus:ring-2 focus:ring-gray-500"
                             type="submit">
                             Submit
                         </button>
